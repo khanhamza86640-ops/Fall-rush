@@ -256,7 +256,7 @@ function connect(){
   };
  });
 }
-function handleMessage(m){
+if(m.type==='err'||m.type==='error')toast(m.message||'Something went wrong');
  if(m.type==='hello')myId=m.id||'';
  if(m.type==='room'){
   room=m.code;isHost=!!m.host;players=m.players||[];
