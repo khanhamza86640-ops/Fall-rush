@@ -1,0 +1,9 @@
+{
+  "name": "fall-rush",
+  "version": "2.0.0",
+  "description": "FALL RUSH - 3D multiplayer obstacle race (Three.js + WebSocket)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
