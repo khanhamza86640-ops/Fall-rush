@@ -150,7 +150,7 @@ R.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;yaw-
 R.domElement.addEventListener('pointerup',()=>lid=null);
 
 /* ---------- online ---------- */
-const SERVER=new URLSearchParams(location.search).get('server');
+const SERVER='wss://fall-rush-server.onrender.com';
 let ws=null,myId=null,room=null,online=false,deadline=0,sx=0,lastSend=0;const remotes=new Map();
 {const pr=new URLSearchParams(location.search).get('room');if(pr)$('code').value=pr.replace(/\D/g,'').slice(0,6)}
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
