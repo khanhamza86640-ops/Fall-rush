@@ -1,391 +1,260 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>FALL RUSH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FALL RUSH 3D</title>
 <style>
-:root{--ink:#24134d;--pink:#ff3f91;--yellow:#ffd43b;--cyan:#54d9ff;--panel:#ffffffed}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#82dcff;color:var(--ink);touch-action:none}
+body{margin:0;overflow:hidden;background:#75d9ff;font-family:Arial,sans-serif;color:#fff}
 canvas{display:block}
-#game{position:fixed;inset:0}
-.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(145deg,#7bdcffaa,#ffb6d9aa);z-index:5}
-.panel{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:3px solid white;border-radius:28px;padding:24px;box-shadow:0 14px 40px #32135a35;text-align:center}
-h1{font-size:clamp(42px,12vw,66px);line-height:.9;margin:8px 0;color:var(--pink);text-shadow:3px 4px 0 var(--yellow),5px 7px 0 #381b6b}
-h2{margin:5px 0 15px;font-size:27px}
-p{line-height:1.45}
-.sub{font-weight:bold;color:#6b5b8b}
-button,input{font:inherit;border-radius:15px;border:0;padding:14px 16px;width:100%;margin:6px 0}
-button{background:var(--pink);color:white;font-weight:800;box-shadow:0 4px 0 #bd2168;cursor:pointer}
-button.alt{background:white;color:var(--ink);border:2px solid #e7dcf7;box-shadow:0 4px 0 #d7c9ec}
-button.yellow{background:var(--yellow);color:#4b2b69;box-shadow:0 4px 0 #d3a91f}
-button:disabled{opacity:.5}
-input{background:#f4efff;border:2px solid #e3d8f7;text-align:center;color:var(--ink);font-weight:bold;letter-spacing:2px}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:3}
+.pill{background:#17213ddd;padding:10px 14px;border-radius:14px;font-weight:bold}
+#menu,#lobby,#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#101a32bb;z-index:5;padding:18px}
+.panel{width:min(420px,100%);background:#17213df2;border:2px solid #ffffff33;border-radius:22px;padding:24px;text-align:center;box-shadow:0 15px 50px #0005}
+h1{font-size:38px;margin:0 0 8px;color:#ffe45e}
+p{color:#d8e7ff}
+button,input{width:100%;padding:14px;margin:6px 0;border:0;border-radius:12px;font-size:16px;font-weight:bold}
+button{background:#ffcf38;color:#20223b;cursor:pointer}
+button.secondary{background:#fff;color:#20223b}
+input{text-align:center;background:#fff;color:#222}
 .hidden{display:none!important}
-#loadingBar{height:12px;background:#eadff9;border-radius:20px;overflow:hidden;margin:18px 0}
-#loadingFill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yellow));transition:width .2s}
-#hud{position:fixed;z-index:3;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;color:#29164e;font-weight:900}
-#hud span{background:#ffffffc9;border-radius:14px;padding:9px 12px}
-#controls{position:fixed;z-index:4;bottom:20px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-#stick,#jump{pointer-events:auto;touch-action:none;user-select:none}
-#stick{width:118px;height:118px;border-radius:50%;background:#ffffff80;border:3px solid white;position:relative}
-#nub{width:48px;height:48px;border-radius:50%;background:#ff3f91;position:absolute;left:32px;top:32px}
-#jump{width:90px;height:90px;border-radius:50%;background:var(--yellow);color:#49256c;border:3px solid white;font-weight:900}
-#toast{position:fixed;z-index:9;top:18%;left:50%;transform:translateX(-50%);background:#27134e;color:white;padding:12px 18px;border-radius:14px;display:none}
-#players{text-align:left;background:#f6f1ff;border-radius:14px;padding:10px;margin:12px 0;min-height:40px}
-.small{font-size:12px;color:#74668e}
+#controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;z-index:4;pointer-events:none}
+.control{pointer-events:auto;width:88px;height:70px;border-radius:20px;background:#17213dcc;color:white;font-size:22px;border:2px solid #fff8}
+#toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#17213e;padding:10px 16px;border-radius:12px;z-index:9;display:none}
+#roomCode{font-size:28px;color:#ffe45e;letter-spacing:4px}
 </style>
 </head>
 <body>
-<div id="game"></div><div id="toast"></div>
-
-<div id="loading" class="screen">
- <div class="panel">
-  <h1>FALL RUSH</h1><p class="sub">READY, SET, RUSH!</p>
-  <div id="loadingBar"><div id="loadingFill"></div></div>
-  <b id="loadText">Loading game...</b>
- </div>
-</div>
-
-<div id="menu" class="screen hidden">
- <div class="panel">
-  <h1>FALL RUSH</h1><p class="sub">RUN • JUMP • DON'T FALL</p>
-  <button id="solo">PLAY SOLO</button>
-  <button id="quick" class="yellow">QUICK MATCH</button>
-  <button id="create" class="alt">CREATE PRIVATE ROOM</button>
-  <button id="showJoin" class="alt">JOIN ROOM</button>
-  <p class="small">Multiplayer requires the server to be online.</p>
- </div>
-</div>
-
-<div id="joinPanel" class="screen hidden">
- <div class="panel">
-  <h2>JOIN ROOM</h2><p>Enter your 6-digit room code</p>
-  <input id="roomInput" inputmode="numeric" maxlength="6" placeholder="000000">
-  <button id="join">JOIN FRIENDS</button>
-  <button class="alt back">BACK</button>
- </div>
-</div>
-
-<div id="lobby" class="screen hidden">
- <div class="panel">
-  <h2>ROOM LOBBY</h2><p class="sub">ROOM CODE</p>
-  <h1 id="roomCode" style="font-size:48px"></h1>
-  <button id="copy" class="yellow">COPY INVITE LINK</button>
-  <div id="players">Waiting for players...</div>
-  <p class="small" id="lobbyStatus">Host can start when ready.</p>
-  <button id="start">START MATCH</button>
-  <button id="leave" class="alt">LEAVE ROOM</button>
- </div>
-</div>
-
-<div id="results" class="screen hidden">
- <div class="panel">
-  <h2>🏆 RACE RESULTS</h2>
-  <h1 id="winner" style="font-size:40px">WINNER!</h1>
-  <div id="ranking"></div>
-  <button id="again">NEXT LEVEL</button>
-  <button id="home" class="alt">MAIN MENU</button>
- </div>
-</div>
-
 <div id="hud" class="hidden">
- <span id="timer">00:00</span><span id="progress">0%</span><span id="status">SOLO RUN</span>
+ <div class="pill">LEVEL <span id="level">1</span></div>
+ <div class="pill">SCORE <span id="score">0</span></div>
+ <div class="pill" id="status">SOLO</div>
+</div>
+<div id="menu">
+ <div class="panel">
+  <h1>FALL RUSH</h1>
+  <p>3D RUNNER CHALLENGE</p>
+  <button onclick="startSolo()">PLAY SOLO</button>
+  <button onclick="createRoom()">CREATE ROOM</button>
+  <input id="joinCode" placeholder="ENTER 6 DIGIT ROOM CODE" maxlength="6" inputmode="numeric">
+  <button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
+  <p>Run • Jump • Dodge • Survive</p>
+ </div>
+</div>
+<div id="lobby" class="hidden">
+ <div class="panel">
+  <h1>ROOM READY</h1>
+  <p>Share this code with your friend</p>
+  <div id="roomCode">------</div>
+  <p id="players">Waiting for players...</p>
+  <button onclick="copyInvite()">COPY INVITE LINK</button>
+  <button onclick="startMatch()">START MATCH</button>
+  <button class="secondary" onclick="location.reload()">LEAVE ROOM</button>
+ </div>
+</div>
+<div id="end" class="hidden">
+ <div class="panel">
+  <h1 id="endTitle">GAME OVER</h1>
+  <p id="endText">Your score: 0</p>
+  <button onclick="restartGame()">PLAY AGAIN</button>
+  <button class="secondary" onclick="location.reload()">MAIN MENU</button>
+ </div>
 </div>
 <div id="controls" class="hidden">
- <div id="stick"><div id="nub"></div></div>
- <button id="jump">JUMP</button>
+ <button class="control" id="left">◀</button>
+ <button class="control" id="jump">JUMP ▲</button>
+ <button class="control" id="right">▶</button>
 </div>
-
+<div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{
+const SERVER="wss://fall-rush-server.onrender.com";
+let scene,camera,renderer,clock,player,ws=null;
+let running=false,online=false,isHost=false,roomCode="";
+let score=0,level=1,speed=13,lane=1,jumpY=0,jumpV=0;
+let obstacles=[],floorTiles=[],remotePlayers={};
+let lastSend=0,gameStarted=false;
+const lanes=[-2.6,0,2.6];
 const $=id=>document.getElementById(id);
-const screens=['loading','menu','joinPanel','lobby','results'];
-function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
-let scene,camera,renderer,player,clock,playing=false,finished=false,startedAt=0,progress=0,vy=0;
-let obstacles=[],remoteMeshes={},keys={},move={x:0,z:0},socket=null,room='',isHost=false,myId='',players=[],online=false,finishSent=false,level=1;
-let touching=false;
-const SERVER='wss://fall-rush-server.onrender.com';
 
 function toast(t){
- $('toast').textContent=t;$('toast').style.display='block';
- setTimeout(()=>$('toast').style.display='none',2500);
+ const el=$("toast");el.textContent=t;el.style.display="block";
+ setTimeout(()=>el.style.display="none",2200);
 }
-function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.72})}
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
 
-function init3D(){
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x83ddff);
- scene.fog=new THREE.Fog(0x83ddff,30,100);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+function makeMaterial(color){return new THREE.MeshStandardMaterial({color,roughness:.75})}
+function box(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),makeMaterial(color));
+ m.position.set(x,y,z);scene.add(m);return m;
+}
+function human(color=0x2368e8){
+ const g=new THREE.Group();
+ const skin=makeMaterial(0xffc28b),shirt=makeMaterial(color),pants=makeMaterial(0x202b45),shoe=makeMaterial(0xeeeeee);
+ function part(geo,mat,x,y,z){let m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m}
+ part(new THREE.BoxGeometry(.62,.78,.34),shirt,0,1.35,0);
+ part(new THREE.SphereGeometry(.25,16,16),skin,0,1.98,0);
+ part(new THREE.BoxGeometry(.12,.42,.14),skin,0,1.76,0);
+ let arms=[],legs=[];
+ for(let s of [-1,1]){
+  let a=part(new THREE.BoxGeometry(.19,.58,.2),shirt,s*.43,1.38,0);a.geometry.translate(0,-.22,0);a.position.y=1.55;arms.push(a);
+  let l=part(new THREE.BoxGeometry(.23,.62,.24),pants,s*.18,.65,0);l.geometry.translate(0,-.27,0);l.position.y=.85;legs.push(l);
+  part(new THREE.BoxGeometry(.3,.16,.42),shoe,s*.18,.17,-.08);
+ }
+ g.userData={arms,legs};return g;
+}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x75d9ff);
+ scene.fog=new THREE.Fog(0x75d9ff,35,100);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+ camera.position.set(0,5.5,9);camera.lookAt(0,1,0);
  renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- renderer.setSize(innerWidth,innerHeight);
- $('game').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x8d73ad,1.6));
- let sun=new THREE.DirectionalLight(0xffffff,1.1);
- sun.position.set(-5,12,8);scene.add(sun);
-
- let floor=new THREE.Mesh(new THREE.BoxGeometry(12,.5,125),mat(0x69d66e));
- floor.position.set(0,-.35,-55);scene.add(floor);
-
- for(let i=0;i<26;i++){
-  let x=(i%2?1:-1)*6.5,z=-i*4-3;
-  let b=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.2,1.1),mat(i%3===0?0xffd43b:i%3===1?0xff4a99:0x4fdcff));
-  b.position.set(x,.25,z);scene.add(b);
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x7894a5,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
+ box(12,.5,150,0x44b96b,0,-.35,-48);
+ for(let x of [-4,4])box(1,.5,150,0x39985c,x,-.2,-48);
+ for(let x of [-1.3,1.3])box(.06,.03,150,0xffffff,x,-.07,-48);
+ player=human();player.position.set(0,0,3);scene.add(player);
+ for(let i=0;i<18;i++)makeObstacle(-12-i*7);
+ clock=new THREE.Clock();
+ animate();
+}
+function makeObstacle(z){
+ let laneIndex=Math.floor(Math.random()*3);
+ let type=Math.random()<.5?"block":"bar";
+ let mesh;
+ if(type==="block"){
+  mesh=box(1.5,1.5,1.1,0xff526b,lanes[laneIndex],.75,z);
+ }else{
+  mesh=box(2.1,.35,.8,0xffc52e,lanes[laneIndex],1.3,z);
  }
- obstacles=[];
- for(let i=0;i<18;i++){
-  let z=-10-i*6;
-  let o=new THREE.Mesh(new THREE.BoxGeometry(2.1,.85,.8),mat(i%2?0xff4a99:0xffd43b));
-  o.position.set((i%3-1)*2,.15,z);scene.add(o);obstacles.push(o);
+ mesh.userData={lane:laneIndex,type};
+ obstacles.push(mesh);
+}
+function startSolo(){
+ online=false;gameStarted=true;beginGame();
+}
+function beginGame(){
+ hide("menu");hide("lobby");hide("end");show("hud");show("controls");
+ running=true;score=0;level=1;speed=13;lane=1;jumpY=0;jumpV=0;
+ $("status").textContent=online?"MULTIPLAYER":"SOLO";
+ $("level").textContent=level;$("score").textContent=score;
+ obstacles.forEach(o=>scene.remove(o));obstacles=[];
+ for(let i=0;i<18;i++)makeObstacle(-12-i*7);
+ player.position.set(0,0,3);
+}
+function createRoom(){connectAndSend("create","")}
+function joinRoom(){
+ const code=$("joinCode").value.trim();
+ if(!/^\d{6}$/.test(code)){toast("Enter a valid 6 digit code");return}
+ connectAndSend("join",code);
+}
+function connectAndSend(type,code){
+ if(ws&&ws.readyState===1){sendRoom(type,code);return}
+ ws=new WebSocket(SERVER);
+ ws.onopen=()=>{online=true;sendRoom(type,code)};
+ ws.onmessage=e=>{
+  let m;try{m=JSON.parse(e.data)}catch{return}
+  handleMessage(m);
+ };
+ ws.onerror=()=>toast("Server connection error");
+ ws.onclose=()=>{online=false;toast("Disconnected from server")};
+}
+function sendRoom(type,code){
+ ws.send(JSON.stringify({type,code,name:"Player"}));
+}
+function handleMessage(m){
+ if(m.type==="joined"){roomCode=m.code;$("roomCode").textContent=roomCode}
+ if(m.type==="room"){
+  roomCode=m.code;isHost=!!m.host && m.host===m.players.find(p=>p.name==="Player")?.id;
+  $("roomCode").textContent=roomCode;
+  $("players").textContent="Players: "+m.players.map(p=>p.name).join(", ");
+  hide("menu");show("lobby");
+  if(m.host){isHost=m.host===m.players.find(p=>p.id===m.host)?.id}
  }
- for(let i=0;i<5;i++){
-  let cp=new THREE.Mesh(new THREE.TorusGeometry(2,.16,8,24),mat(0xffd43b));
-  cp.position.set(0,1.3,-18-i*20);scene.add(cp);
+ if(m.type==="error"||m.type==="err")toast(m.message||"Something went wrong");
+ if(m.type==="start"){online=true;beginGame()}
+ if(m.type==="s"){
+  if(!remotePlayers[m.id]){
+   let p=human(0xe44b8a);scene.add(p);remotePlayers[m.id]=p;
+  }
+  remotePlayers[m.id].position.set(m.x,m.y,m.z);
  }
- player=new THREE.Group();
- let body=new THREE.Mesh(new THREE.SphereGeometry(.62,24,18),mat(0xff4a99));
- body.position.y=.62;player.add(body);
- let eyeMat=mat(0x24134d);
- for(let x of [-.2,.2]){
-  let e=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),eyeMat);
-  e.position.set(x,.72,.53);player.add(e);
+ if(m.type==="results"){
+  $("endTitle").textContent="MATCH RESULTS";
+  $("endText").textContent=m.results.map((r,i)=>(i+1)+". "+r.name).join(" • ");
+  running=false;show("end");
  }
- player.position.set(0,0,3);scene.add(player);clock=new THREE.Clock();
- window.addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
- });
+ if(m.type==="next")beginGame();
 }
-
-function resetRun(){
- player.position.set(0,0,3);vy=0;progress=0;finished=false;finishSent=false;
- startedAt=performance.now();
- $('hud').classList.remove('hidden');$('controls').classList.remove('hidden');
+function startMatch(){
+ if(!ws||ws.readyState!==1){toast("Connect to a room first");return}
+ if(!isHost){toast("Only room host can start");return}
+ ws.send(JSON.stringify({type:"start"}));
 }
-function startGame(){
- show('menu');screens.forEach(s=>$(s).classList.add('hidden'));
- resetRun();playing=true;
- $('status').textContent=online?'MULTIPLAYER':'LEVEL '+level;
+function copyInvite(){
+ const url=location.origin+location.pathname+"?room="+roomCode;
+ if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Invite link copied"));
+ else toast(url);
 }
-function endGame(){
- if(finished)return;
- finished=true;playing=false;
- $('controls').classList.add('hidden');$('hud').classList.add('hidden');
- if(online&&!finishSent){
-  finishSent=true;
-  send({type:'fin',time:Math.round(performance.now()-startedAt)});
- }else if(!online){
-  $('again').textContent=level<5?'NEXT LEVEL':'RESTART LEVEL 1';
-  showResults([{name:'You',time:Math.round(performance.now()-startedAt)}]);
- }
-}
-function showResults(list){
- list=(list||[]).slice().sort((a,b)=>(a.time||999999)-(b.time||999999));
- $('winner').textContent=list.length?(list[0].name+' WINS!'):'RACE COMPLETE';
- $('ranking').innerHTML=list.map((p,i)=>`<p><b>${i+1}. ${escapeHtml(p.name||'Player')}</b> — ${p.time?((p.time/1000).toFixed(2)+'s'):'DNF'}</p>`).join('');
- show('results');
-}
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function frame(){
- requestAnimationFrame(frame);
- let dt=Math.min(clock.getDelta(),.04);
- if(playing){
-  if(keys.ArrowLeft||keys.a)move.x=-1;
-  else if(keys.ArrowRight||keys.d)move.x=1;
-  else if(!touching)move.x*=.8;
-  if(keys.ArrowUp||keys.w)move.z=-1;
-  else if(keys.ArrowDown||keys.s)move.z=1;
-  else if(!touching)move.z*=.8;
-
-  player.position.x+=move.x*dt*6;
-  player.position.x=Math.max(-4.6,Math.min(4.6,player.position.x));
-  player.position.z-=dt*(5.2+(level-1)*.7+Math.min(progress/100,1)*1.5);
-  player.position.z=Math.max(-110,player.position.z);
-  vy-=18*dt;player.position.y+=vy*dt;
-  if(player.position.y<0){player.position.y=0;vy=0}
-
-  for(const o of obstacles){
-   if(Math.abs(player.position.z-o.position.z)<.65&&Math.abs(player.position.x-o.position.x)<1.25&&player.position.y<.85){
-    player.position.z+=1.3;toast('OOPS! DODGE THE OBSTACLE');
+function moveLeft(){lane=Math.max(0,lane-1)}
+function moveRight(){lane=Math.min(2,lane+1)}
+function jump(){if(running&&jumpY<=.02){jumpV=8.5}}
+$("left").addEventListener("pointerdown",moveLeft);
+$("right").addEventListener("pointerdown",moveRight);
+$("jump").addEventListener("pointerdown",jump);
+addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")moveLeft();
+ if(e.key==="ArrowRight"||e.key==="d")moveRight();
+ if(e.key===" "||e.key==="ArrowUp")jump();
+});
+function restartGame(){beginGame()}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(running){
+  score+=dt*10;speed=13+Math.min(level*1.2,10);
+  $("score").textContent=Math.floor(score);
+  level=1+Math.floor(score/250);$("level").textContent=level;
+  player.position.x+=(lanes[lane]-player.position.x)*Math.min(1,dt*12);
+  jumpV-=20*dt;jumpY=Math.max(0,jumpY+jumpV*dt);
+  if(jumpY===0)jumpV=0;
+  player.position.y=jumpY;
+  let t=clock.elapsedTime;
+  player.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*13+i*Math.PI)*.75);
+  player.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*13+i*Math.PI+Math.PI)*.65);
+  obstacles.forEach(o=>{
+   o.position.z+=speed*dt;
+   if(o.position.z>7){
+    o.position.z=-115-Math.random()*20;
+    o.position.x=lanes[Math.floor(Math.random()*3)];
+    o.userData.lane=lanes.indexOf(o.position.x);
    }
+   let close=Math.abs(o.position.z-player.position.z)<.9;
+   let same=Math.abs(o.position.x-player.position.x)<1.1;
+   let cleared=jumpY>(o.userData.type==="block"?1.5:1.5);
+   if(close&&same&&!cleared){running=false;show("end");$("endTitle").textContent="GAME OVER";$("endText").textContent="Your score: "+Math.floor(score)}
+  });
+  if(ws&&ws.readyState===1&&online&&Date.now()-lastSend>80){
+   lastSend=Date.now();ws.send(JSON.stringify({type:"s",x:player.position.x,y:player.position.y,z:player.position.z}));
   }
-  progress=Math.min(100,Math.max(0,(-player.position.z/110)*100));
-  $('progress').textContent=Math.floor(progress)+'%';
-  $('timer').textContent=((performance.now()-startedAt)/1000).toFixed(1)+'s';
-  if(online&&socket&&socket.readyState===1&&Math.random()<.18){
-   send({type:'s',x:player.position.x,y:player.position.y,z:player.position.z,p:progress});
-  }
-  if(player.position.z<=-108)endGame();
  }
- camera.position.lerp(new THREE.Vector3(player.position.x*.55,player.position.y+4.6,player.position.z+9),.08);
- camera.lookAt(player.position.x,player.position.y+1,player.position.z-4);
- if(player)player.rotation.z=-move.x*.12;
+ camera.position.x+=(player.position.x*.35-camera.position.x)*.05;
+ camera.lookAt(player.position.x*.25,1,0);
  renderer.render(scene,camera);
 }
-
-function send(obj){
- if(socket&&socket.readyState===1)socket.send(JSON.stringify(obj));
-}
-function connect(){
- return new Promise((resolve,reject)=>{
-  try{socket=new WebSocket(SERVER)}catch(e){reject(e);return}
-  let done=false;
-  let timeout=setTimeout(()=>{
-   if(!done){done=true;reject(new Error('Server timeout'));try{socket.close()}catch{}}
-  },9000);
-  socket.onopen=()=>{
-   if(!done){done=true;clearTimeout(timeout);online=true;resolve()}
-  };
-  socket.onerror=()=>{
-   if(!done){done=true;clearTimeout(timeout);reject(new Error('Server connection failed'))}
-  };
-  socket.onclose=()=>{
-   online=false;
-   if(playing)toast('Server disconnected');
-  };
-  socket.onmessage=e=>{
-   let m;try{m=JSON.parse(e.data)}catch{return}
-   handleMessage(m);
-  };
- });
-}
-if(m.type==='err'||m.type==='error')toast(m.message||'Something went wrong');
- if(m.type==='hello')myId=m.id||'';
- if(m.type==='room'){
-  room=m.code;isHost=!!m.host;players=m.players||[];
-  renderLobby();show('lobby');
- }
- if(m.type==='s'){
-  let p=remoteMeshes[m.id];
-  if(p)p.position.set(m.x||0,m.y||0,m.z||0);
-  else{
-   let mesh=new THREE.Mesh(new THREE.SphereGeometry(.55,18,14),mat(0x42cfff));
-   scene.add(mesh);remoteMeshes[m.id]=mesh;
-  }
- }
- if(m.type==='players'){players=m.players||[];renderLobby()}
- if(m.type==='start')startGame();
- if(m.type==='results')showResults(m.results||[]);
- if(m.type==='err')toast(m.message||'Something went wrong');
-}
-function renderLobby(){
- $('roomCode').textContent=room||'------';
- $('players').innerHTML=players.map(p=>`<p>● ${escapeHtml(p.name||'Player')} ${p.id===myId?'(YOU)':''} ${p.host?'👑':''}</p>`).join('')||'Waiting for players...';
- $('start').classList.toggle('hidden',!isHost);
- $('lobbyStatus').textContent=isHost?'You are host. Start when everyone is ready.':'Waiting for host to start...';
-}
-async function multiplayer(action,code=''){
- try{
-  toast('Connecting to server...');
-  await connect();
-  send({type:action,code,name:'Player'});
- }catch(e){
-  toast('Server unavailable. Try again later.');
-  online=false;
- }
-}
-
-$('solo').onclick=()=>{online=false;level=1;startGame()};
-$('quick').onclick=()=>multiplayer('quick');
-$('create').onclick=()=>multiplayer('create');
-$('showJoin').onclick=()=>show('joinPanel');
-$('join').onclick=()=>{
- let c=$('roomInput').value.trim();
- if(!/^\d{6}$/.test(c)){toast('Enter a valid 6-digit code');return}
- multiplayer('join',c);
-};
-document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('menu'));
-
-$('copy').onclick=async()=>{
- let url=new URL(location.href);
- url.searchParams.set('room',room);
- let invite=url.toString();
- try{
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-   await navigator.clipboard.writeText(invite);
-   toast('Invite link copied!');
-  }else{
-   window.prompt('Copy invite link:',invite);
-  }
- }catch(e){
-  window.prompt('Copy invite link:',invite);
- }
-};
-$('start').onclick=()=>send({type:'start'});
-$('leave').onclick=()=>{
- send({type:'leave'});
- if(socket)socket.close();
- online=false;room='';show('menu');
-};
-$('again').onclick=()=>{
- if(online){send({type:'start'});}
- else{
-  level=level>=5?1:level+1;
-  startGame();
- }
-};
-$('home').onclick=()=>{
- playing=false;online=false;
- if(socket)socket.close();
- show('menu');
-};
-
-$('jump').addEventListener('pointerdown',e=>{
- e.preventDefault();
- if(playing&&player.position.y<=.02)vy=8.5;
+addEventListener("resize",()=>{
+ if(!camera)return;
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 });
-const stick=$('stick'),nub=$('nub');
-stick.addEventListener('pointerdown',e=>{
- touching=true;stick.setPointerCapture(e.pointerId);moveStick(e);
-});
-stick.addEventListener('pointermove',e=>{if(touching)moveStick(e)});
-function stopStick(){
- touching=false;move.x=0;move.z=0;nub.style.transform='translate(0,0)';
-}
-stick.addEventListener('pointerup',stopStick);
-stick.addEventListener('pointercancel',stopStick);
-function moveStick(e){
- let r=stick.getBoundingClientRect();
- let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
- let d=Math.hypot(x,y),k=Math.min(1,48/(d||1));
- x*=k;y*=k;move.x=x/48;move.z=y/48;
- nub.style.transform=`translate(${x}px,${y}px)`;
-}
-window.addEventListener('keydown',e=>{
- keys[e.key]=true;
- if(e.code==='Space'&&playing&&player.position.y<=.02)vy=8.5;
-});
-window.addEventListener('keyup',e=>keys[e.key]=false);
-
-init3D();
-let fill=0;
-let load=setInterval(()=>{
- fill=Math.min(100,fill+10);
- $('loadingFill').style.width=fill+'%';
- $('loadText').textContent=fill<100?'Loading game...':'Ready!';
- if(fill>=100){
-  clearInterval(load);setTimeout(()=>show('menu'),350);
- }
-},100);
-frame();
-
-/* Auto-join when an invite link contains ?room=123456 */
-setTimeout(()=>{
- const invite=new URLSearchParams(location.search).get('room');
- if(invite&&/^\d{6}$/.test(invite)){
-  $('roomInput').value=invite;
-  multiplayer('join',invite);
- }
-},800);
-
-})();
+init();
+const roomFromUrl=new URLSearchParams(location.search).get("room");
+if(roomFromUrl){$("joinCode").value=roomFromUrl}
 </script>
 </body>
 </html>
