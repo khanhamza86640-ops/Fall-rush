@@ -1,4 +1,3 @@
-
 const http = require("http");
 const WebSocket = require("ws");
 
@@ -6,13 +5,8 @@ const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 
 const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ status: "ok", game: "FALL RUSH" }));
-  }
-
   res.writeHead(200, { "Content-Type": "text/plain" });
-  res.end("FALL RUSH multiplayer server is running");
+  res.end("FALL RUSH Multiplayer Server Online");
 });
 
 const wss = new WebSocket.Server({ server });
@@ -24,22 +18,9 @@ function send(ws, data) {
 }
 
 function broadcast(room, data) {
-  for (const player of room.players.values()) {
-    send(player.ws, data);
+  for (const p of room.players.values()) {
+    send(p.ws, data);
   }
-}
-
-function roomInfo(room) {
-  return {
-    type: "room",
-    code: room.code,
-    host: room.host,
-    players: [...room.players.values()].map(p => ({
-      id: p.id,
-      name: p.name
-    })),
-    started: room.started
-  };
 }
 
 function makeCode() {
@@ -50,18 +31,32 @@ function makeCode() {
   return code;
 }
 
-function removePlayer(ws) {
-  const roomCode = ws.roomCode;
-  if (!roomCode) return;
+function roomInfo(room) {
+  return {
+    t: "room",
+    code: room.code,
+    host: room.host,
+    max: 4,
+    quick: room.quick,
+    players: [...room.players.values()].map(p => ({
+      id: p.id,
+      name: p.name,
+      color: p.color
+    }))
+  };
+}
 
-  const room = rooms.get(roomCode);
+function removePlayer(ws) {
+  if (!ws.roomCode) return;
+
+  const room = rooms.get(ws.roomCode);
   if (!room) return;
 
   room.players.delete(ws.playerId);
   ws.roomCode = null;
 
   if (room.players.size === 0) {
-    rooms.delete(roomCode);
+    rooms.delete(room.code);
     return;
   }
 
@@ -72,11 +67,27 @@ function removePlayer(ws) {
   broadcast(room, roomInfo(room));
 }
 
+function joinRoom(ws, room, msg) {
+  removePlayer(ws);
+
+  room.players.set(ws.playerId, {
+    id: ws.playerId,
+    name: String(msg.name || "Player").slice(0, 16),
+    color: Number(msg.color) || 0xff4f6d,
+    ws,
+    time: null
+  });
+
+  ws.roomCode = room.code;
+
+  broadcast(room, roomInfo(room));
+}
+
 wss.on("connection", ws => {
   ws.playerId = Math.random().toString(36).slice(2, 10);
   ws.roomCode = null;
 
-  send(ws, { type: "hello", id: ws.playerId });
+  send(ws, { t: "hello", id: ws.playerId });
 
   ws.on("message", raw => {
     let msg;
@@ -84,75 +95,67 @@ wss.on("connection", ws => {
     try {
       msg = JSON.parse(raw.toString());
     } catch {
-      return send(ws, { type: "error", message: "Invalid message" });
+      send(ws, { t: "err", m: "Invalid message" });
+      return;
     }
 
-    if (msg.type === "quick") {
+    if (msg.t === "quick") {
       let room = [...rooms.values()].find(
-        r => !r.started && r.players.size < 4
+        r => r.quick && !r.started && r.players.size < 4
       );
 
       if (!room) {
-        const code = makeCode();
         room = {
-          code,
+          code: makeCode(),
           host: ws.playerId,
           players: new Map(),
-          started: false
+          started: false,
+          quick: true
         };
-        rooms.set(code, room);
+        rooms.set(room.code, room);
       }
 
-      joinRoom(ws, room, msg.name);
+      joinRoom(ws, room, msg);
       return;
     }
 
-    if (msg.type === "create") {
-      removePlayer(ws);
-
-      const code = makeCode();
+    if (msg.t === "create") {
       const room = {
-        code,
+        code: makeCode(),
         host: ws.playerId,
         players: new Map(),
-        started: false
+        started: false,
+        quick: false
       };
 
-      rooms.set(code, room);
-      joinRoom(ws, room, msg.name);
+      rooms.set(room.code, room);
+      joinRoom(ws, room, msg);
       return;
     }
 
-    if (msg.type === "join") {
-      const code = String(msg.code || "").trim();
-      const room = rooms.get(code);
+    if (msg.t === "join") {
+      const room = rooms.get(String(msg.code || "").trim());
 
       if (!room) {
-        return send(ws, {
-          type: "error",
-          message: "Room not found"
-        });
+        send(ws, { t: "err", m: "Room not found" });
+        return;
       }
 
       if (room.started) {
-        return send(ws, {
-          type: "error",
-          message: "Game already started"
-        });
+        send(ws, { t: "err", m: "Game already started" });
+        return;
       }
 
       if (room.players.size >= 4) {
-        return send(ws, {
-          type: "error",
-          message: "Room is full"
-        });
+        send(ws, { t: "err", m: "Room is full" });
+        return;
       }
 
-      joinRoom(ws, room, msg.name);
+      joinRoom(ws, room, msg);
       return;
     }
 
-    if (msg.type === "leave") {
+    if (msg.t === "leave") {
       removePlayer(ws);
       return;
     }
@@ -160,89 +163,62 @@ wss.on("connection", ws => {
     const room = rooms.get(ws.roomCode);
     if (!room) return;
 
-    if (msg.type === "start") {
+    if (msg.t === "start") {
       if (room.host !== ws.playerId) return;
 
       room.started = true;
       for (const p of room.players.values()) p.time = null;
 
-      broadcast(room, { type: "start" });
+      broadcast(room, { t: "start" });
       return;
     }
 
-    if (msg.type === "s") {
+    if (msg.t === "s") {
       broadcast(room, {
-        type: "s",
+        t: "s",
         id: ws.playerId,
         x: Number(msg.x) || 0,
         y: Number(msg.y) || 0,
-        z: Number(msg.z) || 0
+        z: Number(msg.z) || 0,
+        r: Number(msg.r) || 0,
+        vx: Number(msg.vx) || 0,
+        vz: Number(msg.vz) || 0,
+        g: Number(msg.g) || 0,
+        st: Number(msg.st) || 0
       });
       return;
     }
 
-    if (msg.type === "fin") {
+    if (msg.t === "fin") {
       const player = room.players.get(ws.playerId);
       if (!player || !room.started || player.time !== null) return;
 
-      player.time = Number(msg.time) || Date.now();
+      player.time = Date.now();
+
+      const ranking = [...room.players.values()]
+        .map(p => ({
+          id: p.id,
+          name: p.name,
+          color: p.color,
+          time: p.time
+        }))
+        .sort((a, b) => {
+          if (a.time === null) return 1;
+          if (b.time === null) return -1;
+          return a.time - b.time;
+        });
 
       broadcast(room, {
-        type: "fin",
-        id: ws.playerId,
-        time: player.time
+        t: "results",
+        ranking
       });
-
-      const allFinished = [...room.players.values()].every(
-        p => p.time !== null
-      );
-
-      if (allFinished) {
-        broadcast(room, {
-          type: "results",
-          results: [...room.players.values()]
-            .map(p => ({ id: p.id, name: p.name, time: p.time }))
-            .sort((a, b) => a.time - b.time)
-        });
-      }
       return;
-    }
-
-    if (msg.type === "next") {
-      if (room.host !== ws.playerId) return;
-
-      room.started = false;
-      for (const p of room.players.values()) p.time = null;
-
-      broadcast(room, { type: "next" });
-      broadcast(room, roomInfo(room));
     }
   });
 
   ws.on("close", () => removePlayer(ws));
 });
 
-function joinRoom(ws, room, name) {
-  removePlayer(ws);
-
-  room.players.set(ws.playerId, {
-    id: ws.playerId,
-    name: String(name || "Player").slice(0, 16),
-    ws,
-    time: null
-  });
-
-  ws.roomCode = room.code;
-
-  send(ws, {
-    type: "joined",
-    code: room.code,
-    id: ws.playerId
-  });
-
-  broadcast(room, roomInfo(room));
-}
-
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`FALL RUSH server running on port ${PORT}`);
+  console.log("FALL RUSH server running on port " + PORT);
 });
