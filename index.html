@@ -208,7 +208,10 @@ setInterval(()=>{if(room&&!$('lobby').classList.contains('hide'))updStat();if(on
 function showResults(rk){state='done';$('big').textContent='';$('et').textContent='Results';const d=$('ed');d.textContent='';
 rk.forEach((r,i)=>{const row=document.createElement('div');row.className='pl';const dot=document.createElement('i');dot.style.background=hex(r.color);const s=document.createElement('span');
 s.textContent=r.time==null?r.name+(r.id===myId?' (you)':'')+' – did not finish':(i===0?'🏆 ':'#'+(i+1)+' ')+r.name+(r.id===myId?' (you)':'')+' · '+r.time.toFixed(2)+'s';row.append(dot,s);d.appendChild(row)});
-$('again').classList.add('hide');$('tolobby').classList.remove('hide');$('end').classList.remove('hide');if(rk[0]&&rk[0].time!=null)SFX.win();
+$('again').classList.add('hide');$('nextlevel').classList.add('hide');$('leavegame').classList.add('hide');
+if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').classList.remove('hide');if(level<LV.length){$('nextlevel').classList.remove('hide');$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
+else $('tolobby').classList.remove('hide');
+$('end').classList.remove('hide');if(rk[0]&&rk[0].time!=null)SFX.win();
 const mine=rk.findIndex(r=>r.id===myId);if(mine>=0&&rk[mine].time!=null&&level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}}
 function leaveOnline(msg){net({t:'leave'});online=false;room=null;deadline=0;myId=null;for(const r of remotes.values())scene.remove(r.g);remotes.clear();sx=0;runId++;state='menu';
 ['lobby','end'].forEach(i=>$(i).classList.add('hide'));showHud(false);$('menu').classList.remove('hide');$('big').textContent='';setErr(msg);cp=0;respawn(false);drawLv($('lv'),unlocked,level,pickSolo)}
