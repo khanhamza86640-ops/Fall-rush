@@ -218,6 +218,7 @@ function leaveOnline(msg){net({t:'leave'});online=false;room=null;deadline=0;myI
 function onMsg(m){switch(m.t){
 case 'hello':myId=m.id;break;
 case 'room':room=m;syncRemotes();deadline=m.startIn==null?0:Date.now()+m.startIn;
+if(state==='done'&&online&&room&&!room.quick){const waiting=room.players.filter(p=>p.on&&!p.next).length;$('nextlevel').disabled=waiting>0;$('nextlevel').textContent=waiting>0?'Waiting for '+waiting+' player(s)…':'Next Level'} 
 if(state==='menu'){if(m.level!==level)setLevel(m.level);$('menu').classList.add('hide');$('end').classList.add('hide');$('lobby').classList.remove('hide');drawLobby()}break;
 case 's':{const r=remotes.get(m.id);if(!r)break;r.tx=m.x;r.ty=m.y;r.tz=m.z;r.r=m.r;r.vx=m.vx;r.vz=m.vz;r.gr=m.g;r.st=m.st;r.t=performance.now();if(!r.init){r.init=true;r.g.visible=true;r.g.position.set(m.x,m.y,m.z)}break}
 case 'start':for(const r of remotes.values()){r.init=false;r.g.visible=false}setLevel(m.level);startRace();break;
