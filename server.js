@@ -13,6 +13,7 @@ const QUICK_FULL = 1500;       // quick match: start this long after room is ful
 const CAP_AFTER_FIRST = 120000;// safety: end race this long after first finisher
 const MAX_RACE = 600000;       // safety: hard cap on a race (10 min)
 const MIN_TIME = 6;            // finish times below this (s) are rejected
+const NEXT_DELAY = 5000;       // after results: wait this long, then auto-start the next race
 
 const rooms = new Map();
 let nextId = 1;
@@ -57,12 +58,17 @@ function cleanLevel(l) { l = parseInt(l, 10); return l >= 1 && l <= NLEV ? l : 1
 function makeRoom(quick, level) {
   const code = genCode();
   if (!code) return null;
-  const r = { code, quick, level, state: 'lobby', host: null, players: [], timer: null, deadline: 0, startAt: 0, finished: 0, cap: null, hard: null };
+  const r = { code, quick, level, state: 'lobby', host: null, players: [], timer: null, auto: false, deadline: 0, startAt: 0, finished: 0, cap: null, hard: null };
   rooms.set(code, r);
   return r;
 }
+/* Cancel the lobby/auto-next timer (the only timer that starts a race). */
+function cancelTimer(r) {
+  clearTimeout(r.timer); r.timer = null; r.auto = false; r.deadline = 0;
+}
 function destroyRoom(r) {
-  clearTimeout(r.timer); clearTimeout(r.cap); clearTimeout(r.hard);
+  cancelTimer(r); clearTimeout(r.cap); clearTimeout(r.hard);
+  r.cap = r.hard = null;
   rooms.delete(r.code);
 }
 
@@ -75,17 +81,39 @@ function addPlayer(r, p, name, color) {
 
 function armQuick(r, ms) {
   if (!r.quick || r.state !== 'lobby') return;
-  if (connected(r).length < 2) { clearTimeout(r.timer); r.timer = null; r.deadline = 0; return; }
+  if (connected(r).length < 2) return cancelTimer(r);
   const d = Date.now() + ms;
-  if (r.deadline && r.deadline <= d) return;
-  clearTimeout(r.timer); r.deadline = d; r.timer = setTimeout(() => startRace(r), ms);
+  if (r.deadline && r.deadline <= d) return;       // an earlier start is already scheduled
+  cancelTimer(r);
+  r.deadline = d;
+  const tok = setTimeout(() => {
+    if (r.timer !== tok || !rooms.has(r.code)) return;   // stale timer
+    r.timer = null; r.deadline = 0;
+    startRace(r);
+  }, ms);
+  r.timer = tok;
+}
+
+/* After results: wait NEXT_DELAY, then start the next race with the same players/room/level. */
+function scheduleNext(r) {
+  cancelTimer(r);
+  if (r.state !== 'lobby' || connected(r).length < 2) return;   // <2 players: stay in lobby
+  r.auto = true;
+  r.deadline = Date.now() + NEXT_DELAY;
+  const tok = setTimeout(() => {
+    if (r.timer !== tok || !rooms.has(r.code)) return;          // stale timer
+    r.timer = null; r.auto = false; r.deadline = 0;
+    if (r.state !== 'lobby' || connected(r).length < 2) return pushRoom(r);
+    startRace(r);
+  }, NEXT_DELAY);
+  r.timer = tok;
 }
 
 function startRace(r) {
   if (r.state !== 'lobby' || !rooms.has(r.code)) return;
   const on = connected(r);
-  if (on.length < (r.quick ? 2 : 1)) { r.timer = null; r.deadline = 0; return; }
-  clearTimeout(r.timer); r.timer = null; r.deadline = 0;
+  if (on.length < (r.quick ? 2 : 1)) return cancelTimer(r);
+  cancelTimer(r);
   r.players = on;                       // drop stale offline entries
   if (!r.players.some(p => p.id === r.host)) r.host = r.players[0].id;
   r.state = 'race'; r.finished = 0;
@@ -115,8 +143,8 @@ function endRace(r) {
   for (const p of r.players) p.time = null;
   if (!r.players.length) return destroyRoom(r);
   if (!r.players.some(p => p.id === r.host)) r.host = r.players[0].id;
+  scheduleNext(r);                      // sets r.deadline so the 'room' message carries startIn
   pushRoom(r);
-  if (r.quick) { r.deadline = 0; r.timer = null; armQuick(r, QUICK_WAIT + 4000); pushRoom(r); }
 }
 
 function leaveRoom(p) {
@@ -127,7 +155,11 @@ function leaveRoom(p) {
   if (!connected(r).length) return destroyRoom(r);
   if (r.host === p.id) r.host = connected(r)[0].id;
   if (r.state === 'race') { pushRoom(r); checkDone(r); }
-  else { if (r.quick) armQuick(r, QUICK_WAIT); pushRoom(r); }
+  else {
+    if (connected(r).length < 2) cancelTimer(r);          // cancels auto-next / quick start
+    else if (r.quick && !r.auto) armQuick(r, QUICK_WAIT);
+    pushRoom(r);
+  }
 }
 
 function onMessage(p, m) {
@@ -164,6 +196,7 @@ function onMessage(p, m) {
     case 'setlevel': {
       const r = p.room;
       if (!r || r.state !== 'lobby' || r.host !== p.id) return;
+      if (r.auto) return send(p.ws, { t: 'err', m: 'Next race is starting - same level' });
       r.level = cleanLevel(m.level);
       return pushRoom(r);
     }
