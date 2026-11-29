@@ -222,6 +222,7 @@ if(state==='done'&&online&&room&&!room.quick){const waiting=room.players.filter(
 if(state==='menu'){if(m.level!==level)setLevel(m.level);$('menu').classList.add('hide');$('end').classList.add('hide');$('lobby').classList.remove('hide');drawLobby()}break;
 case 's':{const r=remotes.get(m.id);if(!r)break;r.tx=m.x;r.ty=m.y;r.tz=m.z;r.r=m.r;r.vx=m.vx;r.vz=m.vz;r.gr=m.g;r.st=m.st;r.t=performance.now();if(!r.init){r.init=true;r.g.visible=true;r.g.position.set(m.x,m.y,m.z)}break}
 case 'start':for(const r of remotes.values()){r.init=false;r.g.visible=false}setLevel(m.level);startRace();break;
+  case 'start':for(const r of remotes.values()){r.init=false;r.g.visible=false}setLevel(m.level);startRace();break;
 case 'fin':{const who=m.id===myId?'You':(room&&room.players.find(p=>p.id===m.id)||{name:'Player'}).name;toast(who+' finished #'+m.pos+(m.cap?' · race ends in '+m.cap+'s':''));break}
 case 'results':showResults(m.ranking);break;
 case 'err':setErr(m.m);if(!room)online=false;break}}
