@@ -50,6 +50,13 @@ const wss = new WebSocketServer({
   server,
   maxPayload: 2048
 });
+server.on('upgrade', (req) => {
+  console.log('WEBSOCKET UPGRADE REQUEST:', req.url);
+});
+
+wss.on('error', (err) => {
+  console.log('WEBSOCKET SERVER ERROR:', err.message);
+});
 
 const send = (ws, data) => {
   try {
