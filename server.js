@@ -1,13 +1,27 @@
 
 'use strict';
-/* FALL RUSH multiplayer server (Node + ws). Lightweight, in-memory, single instance. */
+
+/* FALL RUSH Multiplayer Server
+   Node.js + ws | In-memory | Single instance
+*/
+
 const http = require('http');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
+
 const MAX = 4;
-const NLEV = 8;
-const COLORS = [0xff4f6d, 0xffc928, 0x3ddc97, 0x4cc9f0, 0xb072ff, 0xff8fab, 0xff9a3c];
+
+const COLORS = [
+  0xff4f6d,
+  0xffc928,
+  0x3ddc97,
+  0x4cc9f0,
+  0xb072ff,
+  0xff8fab,
+  0xff9a3c
+];
+
 const COUNTDOWN_MS = 3600;
 const QUICK_WAIT = 8000;
 const QUICK_FULL = 1500;
@@ -20,476 +34,837 @@ const rooms = new Map();
 let nextId = 1;
 
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
-  res.end(req.url === '/health' ? 'ok' : 'FALL RUSH Multiplayer Server Online');
-});
-const wss = new WebSocketServer({ server, maxPayload: 2048 });
+  res.writeHead(200, {
+    'Content-Type': 'text/plain',
+    'Access-Control-Allow-Origin': '*'
+  });
 
-const send = (ws, o) => {
+  res.end(
+    req.url === '/health'
+      ? 'ok'
+      : 'FALL RUSH Multiplayer Server Online'
+  );
+});
+
+const wss = new WebSocketServer({
+  server,
+  maxPayload: 2048
+});
+
+const send = (ws, data) => {
   try {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify(data));
+    }
   } catch (e) {}
 };
-const connected = r => r.players.filter(p => p.on);
-const bcast = (r, o, exceptId) => {
-  for (const p of r.players) if (p.on && p.id !== exceptId) send(p.ws, o);
+
+const connected = room =>
+  room.players.filter(player => player.on);
+
+const broadcast = (room, data, exceptId = null) => {
+  for (const player of room.players) {
+    if (player.on && player.id !== exceptId) {
+      send(player.ws, data);
+    }
+  }
 };
 
-function roomInfo(r) {
+function roomInfo(room) {
   return {
     t: 'room',
-    code: r.code,
-    quick: r.quick,
+    code: room.code,
+    quick: room.quick,
     max: MAX,
-    host: r.host,
-    level: r.level,
-    state: r.state,
-    awaitingNext: r.awaitingNext,
-    startIn: r.deadline ? Math.max(0, r.deadline - Date.now()) : null,
-    players: r.players.map(p => ({
-      id: p.id,
-      name: p.name,
-      color: p.color,
-      on: p.on,
-      fin: p.time != null,
-      next: !!p.next
+    host: room.host,
+    level: room.level,
+    state: room.state,
+    awaitingNext: room.awaitingNext,
+
+    startIn: room.deadline
+      ? Math.max(0, room.deadline - Date.now())
+      : null,
+
+    players: room.players.map(player => ({
+      id: player.id,
+      name: player.name,
+      color: player.color,
+      on: player.on,
+      fin: player.time !== null,
+      next: !!player.next
     }))
   };
 }
-const pushRoom = r => bcast(r, roomInfo(r));
+
+const pushRoom = room =>
+  broadcast(room, roomInfo(room));
 
 function genCode() {
   for (let i = 0; i < 100; i++) {
-    const c = String(Math.floor(100000 + Math.random() * 900000));
-    if (!rooms.has(c)) return c;
+    const code = String(
+      Math.floor(100000 + Math.random() * 900000)
+    );
+
+    if (!rooms.has(code)) return code;
   }
+
   return null;
 }
-function cleanName(n) {
-  n = String(n == null ? '' : n).replace(/[^\w \-.!]/g, '').trim().slice(0, 12);
-  return n || 'Player';
+
+function cleanName(name) {
+  name = String(name == null ? '' : name)
+    .replace(/[^\w \-.!]/g, '')
+    .trim()
+    .slice(0, 12);
+
+  return name || 'Player';
 }
-function uniqueName(r, n) {
-  let name = n, k = 2;
-  while (r.players.some(p => p.name === name)) name = n.slice(0, 10) + ' ' + k++;
-  return name;
+
+function uniqueName(room, name) {
+  let result = name;
+  let number = 2;
+
+  while (room.players.some(p => p.name === result)) {
+    result = name.slice(0, 10) + ' ' + number++;
+  }
+
+  return result;
 }
-function cleanLevel(l) {
-  l = parseInt(l, 10);
-  return l >= 1 && l <= NLEV ? l : 1;
+
+function cleanLevel(level) {
+  const value = Number.parseInt(level, 10);
+
+  if (!Number.isSafeInteger(value) || value < 1) {
+    return 1;
+  }
+
+  return Math.min(value, 1000000);
+}
+
+function cleanColor(color) {
+  return COLORS.includes(color) ? color : COLORS[0];
 }
 
 function makeRoom(quick, level) {
   const code = genCode();
+
   if (!code) return null;
-  const r = {
+
+  const room = {
     code,
     quick,
     level,
     state: 'lobby',
     host: null,
     players: [],
+
     timer: null,
     auto: false,
+
     awaitingNext: false,
     deadline: 0,
     startAt: 0,
+
     finished: 0,
+
     cap: null,
     hard: null
   };
-  rooms.set(code, r);
-  return r;
+
+  rooms.set(code, room);
+
+  return room;
 }
 
-function cancelTimer(r) {
-  clearTimeout(r.timer);
-  r.timer = null;
-  r.auto = false;
-  r.deadline = 0;
+function cancelTimer(room) {
+  clearTimeout(room.timer);
+
+  room.timer = null;
+  room.auto = false;
+  room.deadline = 0;
 }
 
-function destroyRoom(r) {
-  cancelTimer(r);
-  clearTimeout(r.cap);
-  clearTimeout(r.hard);
-  r.cap = r.hard = null;
-  rooms.delete(r.code);
+function destroyRoom(room) {
+  cancelTimer(room);
+
+  clearTimeout(room.cap);
+  clearTimeout(room.hard);
+
+  room.cap = null;
+  room.hard = null;
+
+  rooms.delete(room.code);
 }
 
-function addPlayer(r, p, name, color) {
-  p.name = uniqueName(r, name);
-  p.color = color;
-  p.on = true;
-  p.time = null;
-  p.next = false;
-  p.room = r;
-  r.players.push(p);
-  if (!r.host) r.host = p.id;
-  send(p.ws, { t: 'hello', id: p.id });
+function addPlayer(room, player, name, color) {
+  player.name = uniqueName(room, name);
+  player.color = color;
+
+  player.on = true;
+  player.time = null;
+  player.next = false;
+
+  player.room = room;
+
+  room.players.push(player);
+
+  if (!room.host) {
+    room.host = player.id;
+  }
+
+  send(player.ws, {
+    t: 'hello',
+    id: player.id
+  });
 }
 
-function armQuick(r, ms) {
-  if (!r.quick || r.state !== 'lobby') return;
-  if (connected(r).length < 2) return cancelTimer(r);
+/* QUICK MATCH */
 
-  const d = Date.now() + ms;
-  if (r.deadline && r.deadline <= d) return;
+function armQuick(room, ms) {
+  if (!room.quick || room.state !== 'lobby') {
+    return;
+  }
 
-  cancelTimer(r);
-  r.deadline = d;
+  if (connected(room).length < 2) {
+    return cancelTimer(room);
+  }
 
-  const tok = setTimeout(() => {
-    if (r.timer !== tok || !rooms.has(r.code)) return;
-    r.timer = null;
-    r.deadline = 0;
-    startRace(r);
+  const deadline = Date.now() + ms;
+
+  if (room.deadline && room.deadline <= deadline) {
+    return;
+  }
+
+  cancelTimer(room);
+
+  room.deadline = deadline;
+
+  const timer = setTimeout(() => {
+    if (
+      room.timer !== timer ||
+      !rooms.has(room.code)
+    ) {
+      return;
+    }
+
+    room.timer = null;
+    room.deadline = 0;
+
+    startRace(room);
   }, ms);
 
-  r.timer = tok;
+  room.timer = timer;
 }
 
-/* Quick Match auto-start remains unchanged. */
-function scheduleNext(r) {
-  cancelTimer(r);
-  if (r.state !== 'lobby' || connected(r).length < 2) return;
+/* QUICK MATCH NEXT RACE */
 
-  r.auto = true;
-  r.deadline = Date.now() + NEXT_DELAY;
+function scheduleNext(room) {
+  cancelTimer(room);
 
-  const tok = setTimeout(() => {
-    if (r.timer !== tok || !rooms.has(r.code)) return;
-    r.timer = null;
-    r.auto = false;
-    r.deadline = 0;
+  if (
+    room.state !== 'lobby' ||
+    connected(room).length < 2
+  ) {
+    return;
+  }
 
-    if (r.state !== 'lobby' || connected(r).length < 2) {
-      return pushRoom(r);
+  room.auto = true;
+  room.deadline = Date.now() + NEXT_DELAY;
+
+  const timer = setTimeout(() => {
+    if (
+      room.timer !== timer ||
+      !rooms.has(room.code)
+    ) {
+      return;
     }
-    startRace(r);
+
+    room.timer = null;
+    room.auto = false;
+    room.deadline = 0;
+
+    if (
+      room.state !== 'lobby' ||
+      connected(room).length < 2
+    ) {
+      return pushRoom(room);
+    }
+
+    startRace(room);
   }, NEXT_DELAY);
 
-  r.timer = tok;
+  room.timer = timer;
 }
 
-function startRace(r) {
-  if (r.state !== 'lobby' || !rooms.has(r.code)) return;
+/* START RACE */
 
-  const on = connected(r);
-  if (on.length < (r.quick ? 2 : 1)) return cancelTimer(r);
-
-  cancelTimer(r);
-  r.players = on;
-
-  if (!r.players.some(p => p.id === r.host)) {
-    r.host = r.players[0].id;
+function startRace(room) {
+  if (
+    room.state !== 'lobby' ||
+    !rooms.has(room.code)
+  ) {
+    return;
   }
 
-  r.awaitingNext = false;
-  r.state = 'race';
-  r.finished = 0;
-  r.startAt = Date.now() + COUNTDOWN_MS;
+  const players = connected(room);
 
-  for (const p of r.players) {
-    p.time = null;
-    p.next = false;
+  if (players.length < (room.quick ? 2 : 1)) {
+    return cancelTimer(room);
   }
 
-  bcast(r, { t: 'start', level: r.level });
-  pushRoom(r);
+  cancelTimer(room);
 
-  r.hard = setTimeout(() => endRace(r), MAX_RACE + COUNTDOWN_MS);
+  room.players = players;
+
+  if (!room.players.some(p => p.id === room.host)) {
+    room.host = room.players[0].id;
+  }
+
+  room.awaitingNext = false;
+  room.state = 'race';
+
+  room.finished = 0;
+  room.startAt = Date.now() + COUNTDOWN_MS;
+
+  for (const player of room.players) {
+    player.time = null;
+    player.next = false;
+  }
+
+  broadcast(room, {
+    t: 'start',
+    level: room.level
+  });
+
+  pushRoom(room);
+
+  clearTimeout(room.hard);
+
+  room.hard = setTimeout(() => {
+    endRace(room);
+  }, MAX_RACE + COUNTDOWN_MS);
 }
 
-/* Start the next private-room level only after every connected player chooses Next Level. */
-function maybeStartNext(r) {
-  if (!r || r.quick || !r.awaitingNext || r.state !== 'lobby') return;
+/* PRIVATE ROOM NEXT LEVEL */
 
-  const on = connected(r);
-  if (!on.length || !on.every(p => p.next)) return;
+function maybeStartNext(room) {
+  if (
+    !room ||
+    room.quick ||
+    !room.awaitingNext ||
+    room.state !== 'lobby'
+  ) {
+    return;
+  }
 
-  if (r.level >= NLEV) return;
+  const players = connected(room);
 
-  r.level++;
-  r.awaitingNext = false;
-  startRace(r);
+  if (!players.length) {
+    return destroyRoom(room);
+  }
+
+  if (!players.every(player => player.next)) {
+    return;
+  }
+
+  room.level = cleanLevel(room.level + 1);
+
+  room.awaitingNext = false;
+
+  startRace(room);
 }
 
-function checkDone(r) {
-  if (r.state !== 'race') return;
+/* CHECK RACE COMPLETION */
 
-  const on = connected(r);
-  if (on.length === 0) return destroyRoom(r);
+function checkDone(room) {
+  if (room.state !== 'race') return;
 
-  if (on.every(p => p.time != null)) endRace(r);
+  const players = connected(room);
+
+  if (!players.length) {
+    return destroyRoom(room);
+  }
+
+  if (players.every(player => player.time !== null)) {
+    endRace(room);
+  }
 }
 
-function endRace(r) {
-  if (r.state !== 'race') return;
+/* END RACE AND RESULTS */
 
-  clearTimeout(r.cap);
-  clearTimeout(r.hard);
-  r.cap = r.hard = null;
+function endRace(room) {
+  if (
+    !room ||
+    room.state !== 'race'
+  ) {
+    return;
+  }
 
-  const fin = r.players
-    .filter(p => p.time != null)
+  clearTimeout(room.cap);
+  clearTimeout(room.hard);
+
+  room.cap = null;
+  room.hard = null;
+
+  const finished = room.players
+    .filter(player => player.time !== null)
     .sort((a, b) => a.time - b.time);
 
-  const dnf = r.players.filter(p => p.time == null);
+  const unfinished = room.players
+    .filter(player => player.time === null);
 
-  const ranking = fin.concat(dnf).map(p => ({
-    id: p.id,
-    name: p.name,
-    color: p.color,
-    time: p.time
-  }));
+  const ranking = finished
+    .concat(unfinished)
+    .map(player => ({
+      id: player.id,
+      name: player.name,
+      color: player.color,
+      time: player.time
+    }));
 
-  r.state = 'lobby';
-  bcast(r, { t: 'results', ranking });
+  room.state = 'lobby';
 
-  r.players = connected(r);
+  broadcast(room, {
+    t: 'results',
+    ranking
+  });
 
-  for (const p of r.players) {
-    p.time = null;
-    p.next = false;
+  room.players = connected(room);
+
+  for (const player of room.players) {
+    player.time = null;
+    player.next = false;
   }
 
-  if (!r.players.length) return destroyRoom(r);
-
-  if (!r.players.some(p => p.id === r.host)) {
-    r.host = r.players[0].id;
+  if (!room.players.length) {
+    return destroyRoom(room);
   }
 
-  if (r.quick) {
-    r.awaitingNext = false;
-    scheduleNext(r);
+  if (!room.players.some(p => p.id === room.host)) {
+    room.host = room.players[0].id;
+  }
+
+  if (room.quick) {
+    room.awaitingNext = false;
+    scheduleNext(room);
   } else {
-    cancelTimer(r);
-    r.awaitingNext = true;
+    cancelTimer(room);
+    room.awaitingNext = true;
   }
 
-  pushRoom(r);
+  pushRoom(room);
 }
 
-function leaveRoom(p) {
-  const r = p.room;
-  if (!r) return;
+/* PLAYER LEAVE / DISCONNECT */
 
-  p.room = null;
-  p.on = false;
+function leaveRoom(player) {
+  const room = player.room;
 
-  if (r.state === 'lobby') {
-    r.players = r.players.filter(x => x !== p);
+  if (!room) return;
+
+  player.room = null;
+  player.on = false;
+
+  if (room.state === 'lobby') {
+    room.players = room.players.filter(
+      p => p !== player
+    );
   }
 
-  if (!connected(r).length) return destroyRoom(r);
+  const players = connected(room);
 
-  if (r.host === p.id) {
-    r.host = connected(r)[0].id;
+  if (!players.length) {
+    return destroyRoom(room);
   }
 
-  if (r.state === 'race') {
-    pushRoom(r);
-    checkDone(r);
-  } else if (r.awaitingNext && !r.quick) {
-    maybeStartNext(r);
-    if (r.state !== 'race') pushRoom(r);
-  } else {
-    if (connected(r).length < 2) {
-      cancelTimer(r);
-    } else if (r.quick && !r.auto) {
-      armQuick(r, QUICK_WAIT);
+  if (room.host === player.id) {
+    room.host = players[0].id;
+  }
+
+  if (room.state === 'race') {
+    pushRoom(room);
+    checkDone(room);
+    return;
+  }
+
+  if (room.awaitingNext && !room.quick) {
+    maybeStartNext(room);
+
+    if (room.state !== 'race') {
+      pushRoom(room);
     }
-    pushRoom(r);
+
+    return;
   }
+
+  if (players.length < 2) {
+    cancelTimer(room);
+  } else if (room.quick && !room.auto) {
+    armQuick(room, QUICK_WAIT);
+  }
+
+  pushRoom(room);
 }
 
-function onMessage(p, m) {
-  switch (m.t) {
+/* MESSAGE HANDLER */
+
+function onMessage(player, message) {
+  switch (message.t) {
+
     case 'ping':
-      return send(p.ws, { t: 'pong' });
+      return send(player.ws, {
+        t: 'pong'
+      });
+
+    /* CREATE PRIVATE ROOM */
 
     case 'create': {
-      if (p.room) {
-        return send(p.ws, { t: 'err', m: 'You are already in a room' });
+      if (player.room) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'You are already in a room'
+        });
       }
 
-      const r = makeRoom(false, cleanLevel(m.level));
-      if (!r) {
-        return send(p.ws, { t: 'err', m: 'Server is busy, try again' });
+      const room = makeRoom(
+        false,
+        cleanLevel(message.level)
+      );
+
+      if (!room) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Server is busy, try again'
+        });
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
-      return pushRoom(r);
+      addPlayer(
+        room,
+        player,
+        cleanName(message.name),
+        cleanColor(message.color)
+      );
+
+      return pushRoom(room);
     }
+
+    /* JOIN PRIVATE ROOM */
 
     case 'join': {
-      if (p.room) {
-        return send(p.ws, { t: 'err', m: 'You are already in a room' });
+      if (player.room) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'You are already in a room'
+        });
       }
 
-      const code = String(m.code || '').replace(/\D/g, '');
-      const r = code.length === 6 ? rooms.get(code) : null;
+      const code = String(message.code || '')
+        .replace(/\D/g, '');
 
-      if (!r || r.quick) {
-        return send(p.ws, { t: 'err', m: 'Room not found. Check the 6-digit code.' });
-      }
-      if (r.state !== 'lobby') {
-        return send(p.ws, { t: 'err', m: 'That race has already started' });
-      }
-      if (r.awaitingNext) {
-        return send(p.ws, { t: 'err', m: 'This room is between levels. Please wait.' });
-      }
-      if (connected(r).length >= MAX) {
-        return send(p.ws, { t: 'err', m: 'Room is full (4 players max)' });
+      const room = code.length === 6
+        ? rooms.get(code)
+        : null;
+
+      if (!room || room.quick) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Room not found. Check the 6-digit code.'
+        });
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
-      return pushRoom(r);
+      if (room.state !== 'lobby') {
+        return send(player.ws, {
+          t: 'err',
+          m: 'That race has already started'
+        });
+      }
+
+      if (room.awaitingNext) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'This room is between levels. Please wait.'
+        });
+      }
+
+      if (connected(room).length >= MAX) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Room is full (4 players max)'
+        });
+      }
+
+      addPlayer(
+        room,
+        player,
+        cleanName(message.name),
+        cleanColor(message.color)
+      );
+
+      return pushRoom(room);
     }
 
+    /* QUICK MATCH */
+
     case 'quick': {
-      if (p.room) {
-        return send(p.ws, { t: 'err', m: 'You are already in a room' });
+      if (player.room) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'You are already in a room'
+        });
       }
 
-      let r = null;
+      let room = null;
 
-      for (const x of rooms.values()) {
-        if (x.quick && x.state === 'lobby' && connected(x).length < MAX) {
-          r = x;
+      for (const existing of rooms.values()) {
+        if (
+          existing.quick &&
+          existing.state === 'lobby' &&
+          connected(existing).length < MAX
+        ) {
+          room = existing;
           break;
         }
       }
 
-      if (!r) r = makeRoom(true, cleanLevel(m.level));
-      if (!r) {
-        return send(p.ws, { t: 'err', m: 'Server is busy, try again' });
+      if (!room) {
+        room = makeRoom(
+          true,
+          cleanLevel(message.level)
+        );
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
-      armQuick(r, connected(r).length >= MAX ? QUICK_FULL : QUICK_WAIT);
-      return pushRoom(r);
-    }
-
-    case 'setlevel': {
-      const r = p.room;
-      if (!r || r.state !== 'lobby' || r.host !== p.id) return;
-
-      if (r.auto || r.awaitingNext) {
-        return send(p.ws, { t: 'err', m: 'Next race is starting - same level' });
+      if (!room) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Server is busy, try again'
+        });
       }
 
-      r.level = cleanLevel(m.level);
-      return pushRoom(r);
-    }
-
-    case 'start': {
-      const r = p.room;
-      if (!r || r.host !== p.id) return;
-
-      if (r.state !== 'lobby') {
-        return send(p.ws, { t: 'err', m: 'Race already started' });
-      }
-      if (r.awaitingNext) {
-        return send(p.ws, { t: 'err', m: 'Choose Next Level first' });
-      }
-      if (r.quick && connected(r).length < 2) {
-        return send(p.ws, { t: 'err', m: 'Waiting for more players' });
-      }
-
-      return startRace(r);
-    }
-
-    case 'next': {
-      const r = p.room;
-
-      if (!r || r.quick || r.state !== 'lobby' || !r.awaitingNext) return;
-
-      if (r.level >= NLEV) {
-        return send(p.ws, { t: 'err', m: 'You have completed all levels!' });
-      }
-
-      if (!p.on || !r.players.includes(p)) return;
-
-      p.next = true;
-      pushRoom(r);
-      return maybeStartNext(r);
-    }
-
-    case 's': {
-      const r = p.room;
-      if (!r || r.state !== 'race') return;
-
-      const n = v => (
-        typeof v === 'number' && isFinite(v)
-          ? Math.max(-1e4, Math.min(1e4, v))
-          : 0
+      addPlayer(
+        room,
+        player,
+        cleanName(message.name),
+        cleanColor(message.color)
       );
 
-      bcast(r, {
+      armQuick(
+        room,
+        connected(room).length >= MAX
+          ? QUICK_FULL
+          : QUICK_WAIT
+      );
+
+      return pushRoom(room);
+    }
+
+    /* CHANGE PRIVATE ROOM LEVEL */
+
+    case 'setlevel': {
+      const room = player.room;
+
+      if (
+        !room ||
+        room.state !== 'lobby' ||
+        room.host !== player.id
+      ) {
+        return;
+      }
+
+      if (room.auto || room.awaitingNext) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Next race is starting - same level'
+        });
+      }
+
+      room.level = cleanLevel(message.level);
+
+      return pushRoom(room);
+    }
+
+    /* MANUAL START */
+
+    case 'start': {
+      const room = player.room;
+
+      if (!room || room.host !== player.id) {
+        return;
+      }
+
+      if (room.state !== 'lobby') {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Race already started'
+        });
+      }
+
+      if (room.awaitingNext) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Choose Next Level first'
+        });
+      }
+
+      if (
+        room.quick &&
+        connected(room).length < 2
+      ) {
+        return send(player.ws, {
+          t: 'err',
+          m: 'Waiting for more players'
+        });
+      }
+
+      return startRace(room);
+    }
+
+    /* NEXT LEVEL BUTTON */
+
+    case 'next': {
+      const room = player.room;
+
+      if (
+        !room ||
+        room.quick ||
+        room.state !== 'lobby' ||
+        !room.awaitingNext
+      ) {
+        return;
+      }
+
+      if (
+        !player.on ||
+        !room.players.includes(player)
+      ) {
+        return;
+      }
+
+      player.next = true;
+
+      pushRoom(room);
+
+      return maybeStartNext(room);
+    }
+
+    /* PLAYER POSITION SYNC */
+
+    case 's': {
+      const room = player.room;
+
+      if (!room || room.state !== 'race') {
+        return;
+      }
+
+      const safeNumber = value => {
+        return (
+          typeof value === 'number' &&
+          Number.isFinite(value)
+        )
+          ? Math.max(-10000, Math.min(10000, value))
+          : 0;
+      };
+
+      broadcast(room, {
         t: 's',
-        id: p.id,
-        x: n(m.x),
-        y: n(m.y),
-        z: n(m.z),
-        r: n(m.r),
-        vx: n(m.vx),
-        vz: n(m.vz),
-        g: m.g ? 1 : 0,
-        st: m.st ? 1 : 0
-      }, p.id);
+        id: player.id,
+
+        x: safeNumber(message.x),
+        y: safeNumber(message.y),
+        z: safeNumber(message.z),
+
+        r: safeNumber(message.r),
+
+        vx: safeNumber(message.vx),
+        vz: safeNumber(message.vz),
+
+        g: message.g ? 1 : 0,
+        st: message.st ? 1 : 0
+      }, player.id);
 
       return;
     }
 
+    /* PLAYER FINISH */
+
     case 'fin': {
-      const r = p.room;
-      if (!r || r.state !== 'race' || p.time != null) return;
+      const room = player.room;
 
-      const time = (Date.now() - r.startAt) / 1000;
-      if (time < MIN_TIME) return;
+      if (
+        !room ||
+        room.state !== 'race' ||
+        player.time !== null
+      ) {
+        return;
+      }
 
-      p.time = Math.round(time * 100) / 100;
-      r.finished++;
+      const time =
+        (Date.now() - room.startAt) / 1000;
+
+      if (time < MIN_TIME) {
+        return;
+      }
+
+      player.time =
+        Math.round(time * 100) / 100;
+
+      room.finished++;
 
       const info = {
         t: 'fin',
-        id: p.id,
-        pos: r.finished,
-        time: p.time
+        id: player.id,
+        pos: room.finished,
+        time: player.time
       };
 
-      if (r.finished === 1 && connected(r).some(x => x.time == null)) {
+      if (
+        room.finished === 1 &&
+        connected(room).some(p => p.time === null)
+      ) {
         info.cap = CAP_AFTER_FIRST / 1000;
-        r.cap = setTimeout(() => endRace(r), CAP_AFTER_FIRST);
+
+        clearTimeout(room.cap);
+
+        room.cap = setTimeout(() => {
+          endRace(room);
+        }, CAP_AFTER_FIRST);
       }
 
-      bcast(r, info);
-      pushRoom(r);
-      return checkDone(r);
+      broadcast(room, info);
+
+      pushRoom(room);
+
+      return checkDone(room);
     }
 
+    /* LEAVE ROOM */
+
     case 'leave':
-      return leaveRoom(p);
+      return leaveRoom(player);
+
+    default:
+      return;
   }
 }
 
-const cleanColor = c => (COLORS.includes(c) ? c : COLORS[0]);
+/* WEBSOCKET CONNECTION */
 
 wss.on('connection', ws => {
-  const p = {
+  const player = {
     id: 'p' + nextId++,
+
     ws,
     room: null,
+
     name: 'Player',
     color: COLORS[0],
+
     on: false,
     time: null,
     next: false
   };
 
   ws.alive = true;
+
   let count = 0;
   let tick = Date.now();
 
@@ -501,51 +876,78 @@ wss.on('connection', ws => {
     ws.alive = true;
 
     const now = Date.now();
+
     if (now - tick > 1000) {
       tick = now;
       count = 0;
     }
 
-    if (++count > 60) return;
-
-    let m;
-    try {
-      m = JSON.parse(data);
-    } catch (e) {
-      return send(ws, { t: 'err', m: 'Bad message' });
+    if (++count > 60) {
+      return;
     }
 
-    if (!m || typeof m.t !== 'string') return;
+    let message;
 
     try {
-      onMessage(p, m);
+      message = JSON.parse(data);
     } catch (e) {
-      console.error('handler error', e);
-      send(ws, { t: 'err', m: 'Server error' });
+      return send(ws, {
+        t: 'err',
+        m: 'Bad message'
+      });
+    }
+
+    if (
+      !message ||
+      typeof message.t !== 'string'
+    ) {
+      return;
+    }
+
+    try {
+      onMessage(player, message);
+    } catch (error) {
+      console.error('Handler error:', error);
+
+      send(ws, {
+        t: 'err',
+        m: 'Server error'
+      });
     }
   });
 
   ws.on('close', () => {
     try {
-      leaveRoom(p);
-    } catch (e) {
-      console.error(e);
+      leaveRoom(player);
+    } catch (error) {
+      console.error('Disconnect error:', error);
     }
   });
 
   ws.on('error', () => {});
 });
 
+/* CONNECTION HEALTH CHECK */
+
 setInterval(() => {
   wss.clients.forEach(ws => {
-    if (!ws.alive) return ws.terminate();
+    if (!ws.alive) {
+      return ws.terminate();
+    }
+
     ws.alive = false;
+
     try {
       ws.ping();
     } catch (e) {}
   });
 }, 25000);
 
+/* START SERVER */
+
 server.listen(PORT, () => {
-  console.log('FALL RUSH server listening on ' + PORT);
+  console.log(
+    'FALL RUSH server listening on ' + PORT
+  );
 });
+
