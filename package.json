@@ -1,7 +1,7 @@
 {
   "name": "fall-rush-server",
-  "version": "3.0.0",
-  "description": "FALL RUSH multiplayer WebSocket server",
+  "version": "3.1.0",
+  "description": "FALL RUSH multiplayer Socket.io server",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -10,6 +10,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "socket.io": "^4.7.5"
   }
 }
