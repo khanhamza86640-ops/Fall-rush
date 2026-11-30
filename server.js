@@ -849,6 +849,7 @@ function onMessage(player, message) {
 /* WEBSOCKET CONNECTION */
 
 wss.on('connection', ws => {
+  console.log('MULTIPLAYER CLIENT CONNECTED');
   const player = {
     id: 'p' + nextId++,
 
