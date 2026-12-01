@@ -86,7 +86,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x7ad7ff);scene.f
 const cam=new THREE.PerspectiveCamera(65,1,.1,400);
 scene.add(new THREE.HemisphereLight(0xffffff,0xb090ff,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(30,60,20);scene.add(sun);
-function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('rotate').classList.toggle('show',innerHeight>innerWidth)}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 /* ---------- course builder (8 levels, each with its own layout) ---------- */
 const plats=[],obs=[];let ci=0,world=null,CPS=[{x:0,z:0}],FIN=-200,Z=0;
