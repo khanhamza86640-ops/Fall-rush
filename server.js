@@ -1,6 +1,8 @@
 'use strict';
 /* FALL RUSH multiplayer server (Node + ws). Lightweight, in-memory, single instance. */
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -18,9 +20,36 @@ const NEXT_DELAY = 5000;
 const rooms = new Map();
 let nextId = 1;
 
+/* One service serves BOTH the game page and the WebSocket (same host, same port).
+   Only index.html is ever served (fixed paths, no user-controlled file paths). */
+const INDEX_FILES = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')];
+
+function serveIndex(req, res, i) {
+  i = i || 0;
+  if (i >= INDEX_FILES.length) {
+    res.writeHead(500, { 'Content-Type': 'text/plain' });
+    return res.end('index.html not found next to server.js');
+  }
+  fs.readFile(INDEX_FILES[i], (err, buf) => {
+    if (err) return serveIndex(req, res, i + 1);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(buf);
+  });
+}
+
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
-  res.end(req.url === '/health' ? 'ok' : 'FALL RUSH Multiplayer Server Online');
+  const url = String(req.url || '/').split('?')[0];
+  if (url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+    return res.end('ok');
+  }
+  if (url === '/' || url === '/index.html') return serveIndex(req, res);
+  if (url === '/status') {
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+    return res.end('FALL RUSH Multiplayer Server Online');
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
 });
 const wss = new WebSocketServer({ server, maxPayload: 2048 });
 
