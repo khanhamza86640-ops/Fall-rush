@@ -171,7 +171,8 @@ function armQuick(r, ms) {
     if (r.timer !== tok || !rooms.has(r.code)) return;
     r.timer = null;
     r.deadline = 0;
-    startRace(r);
+    r.level = r.level >= NLEV ? 1 : r.level + 1;
+startRace(r);
   }, ms);
 
   r.timer = tok;
