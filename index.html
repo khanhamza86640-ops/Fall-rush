@@ -179,7 +179,7 @@ R.domElement.addEventListener('pointercancel',()=>lid=null);
 /* One-service setup: when this page is served by the game server itself, connect back to the SAME host
    (wss on https, ws on http). Fallbacks: ?server=wss://host override, or the Render service name from render.yaml
    when the page is opened from somewhere else (file://, GitHub Pages). */
-const FALLBACK_SERVER='wss://fall-rush.onrender.com';
+const FALLBACK_SERVER='wss://fall-rush-server.onrender.com';
 const SERVER=(()=>{const o=new URLSearchParams(location.search).get('server');if(o&&/^wss?:\/\/[^\s]+$/i.test(o))return o;
 const web=(location.protocol==='http:'||location.protocol==='https:')&&location.host&&!/github\.io$/i.test(location.hostname);
 return web?(location.protocol==='https:'?'wss://':'ws://')+location.host:FALLBACK_SERVER})();
