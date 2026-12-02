@@ -52,11 +52,10 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          s = s.replace(
-              '<activity android:configChanges=',
-              '<activity android:screenOrientation="landscape" android:configChanges=',
-              1
-          )
+          if 'android:screenOrientation=' not in s:
+              s = s.replace('<activity ', '<activity android:screenOrientation="landscape" ', 1)
+          if 'android:screenOrientation="landscape"' not in s:
+              raise SystemExit("Could not set landscape orientation")
           p.write_text(s)
           PY
 
