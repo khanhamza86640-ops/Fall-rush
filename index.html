@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1b5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>FALL RUSH</title>
 <style>
 :root{--bg:#7ad7ff;--panel:#fffffff0;--ink:#2b1b5a;--pink:#ff3d8b;--yel:#ffc928;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -34,6 +40,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 #mute{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:6;font-size:24px;background:#0003;border:0;border-radius:12px;padding:4px 8px}
 @media (hover:hover) and (pointer:fine){#joy,#jump{display:none}}
 .card{max-height:94vh;overflow-y:auto}.btn.sec{background:#4a6cff;box-shadow:0 6px 0 #2a3fa0}.btn.sm{padding:10px;font-size:15px}
+.home-card{width:min(91vw,390px);padding:15px 22px 18px;border:3px solid #ffffffaa;background:linear-gradient(160deg,#fffffffa,#e9e3fff5);box-shadow:0 12px 0 #2b1b5a33,0 18px 35px #2b1b5a44}.currency-row{display:flex;justify-content:center;gap:10px;margin-bottom:10px}.currency{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:#2b1b5a;color:white;box-shadow:0 4px 0 #171037;min-width:112px;justify-content:center}.currency span{font-size:19px}.currency b{font-size:17px}.currency small{margin:0;font-size:9px;letter-spacing:1px;color:#ffe36a}.currency.gem{background:#3c4fbd}.home-brand{padding:3px 0 5px}.home-kicker{font-size:11px;font-weight:1000;letter-spacing:4px;color:#4a6cff}.home-brand h1{font-size:clamp(48px,12vw,62px);margin:4px 0 0}.home-brand p{margin:8px 0 10px;font-size:13px}.profile-label,.home-section{font-size:10px;font-weight:1000;letter-spacing:2px;color:#6256a0;margin:7px 0 5px}.home-card input{padding:9px}.home-card .sw{margin:7px 0}.home-card .sw i{width:27px;height:27px}.home-card .lv{margin:6px 0}.home-card .lb{padding:6px 0}.home-play{font-size:21px;letter-spacing:1px;background:#ff3d8b;box-shadow:0 6px 0 #a3185a;margin-top:8px}.home-section{margin-top:13px}.home-card .btn.sec{margin-top:8px;padding:11px;font-size:15px}.home-card .row{margin-top:8px}.home-card small{font-size:10px;margin-top:8px}
 .row{display:flex;gap:8px;margin-top:10px}.row .btn{margin:0;width:auto;flex:0 0 34%}#code{font-size:18px;letter-spacing:2px}
 .err{color:#e11d48;min-height:18px;font-weight:700;margin-top:6px}#lcode{font-size:38px;font-weight:900;letter-spacing:5px;color:var(--pink)}
 .pl{display:flex;align-items:center;gap:10px;padding:6px 8px;text-align:left;font-weight:700}.pl i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 2px 0 #0003}
@@ -50,15 +57,14 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 <div id="big"></div>
 <button id="mute">🔊</button>
 <div id="joy" class="hide"><div id="knob"></div></div><button id="jump" class="hide">JUMP</button>
-<div id="menu" class="ov"><div class="card"><h1>FALL<br>RUSH</h1><p>Run, jump, dodge, win.</p>
-<input id="name" maxlength="12" placeholder="Your name"><div class="sw" id="sw"></div>
+<div id="menu" class="ov"><div class="card home-card"><div class="currency-row"><div class="currency coin"><span>🪙</span><b>1,250</b><small>COINS</small></div><div class="currency gem"><span>💎</span><b>250</b><small>DIAMONDS</small></div></div><div class="home-brand"><div class="home-kicker">WELCOME TO</div><h1>FALL<br>RUSH</h1><p>Run • Jump • Dodge • Win</p></div>
+<div class="profile-label">PLAYER PROFILE</div><input id="name" maxlength="12" placeholder="Your name"><div class="sw" id="sw"></div>
 <div class="lname" id="lname"></div><div class="lv" id="lv"></div>
-<button class="btn" id="play">Play solo</button>
-<button class="btn sec" id="quick">Quick match</button>
-<button class="btn sec" id="create">Create private room</button>
-<div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button class="btn sm" id="join">Join</button></div>
-<div id="err" class="err"></div>
-<small>Move: WASD or joystick<br>Jump: Space or button<br>Look: drag the screen</small></div></div>
+<button class="btn home-play" id="play">▶ PLAY SOLO</button>
+<div class="home-section">MULTIPLAYER</div><button class="btn sec" id="quick">⚡ QUICK MATCH</button>
+<button class="btn sec" id="create">＋ CREATE PRIVATE ROOM</button>
+<div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button class="btn sm" id="join">JOIN</button></div>
+<div id="err" class="err"></div><small>Move: joystick / WASD · Jump: button / Space</small></div></div>
 <div id="end" class="ov hide"><div class="card"><h1 id="et">FINISH!</h1><div id="ed" style="margin:14px 0 4px;font-weight:700"></div><button class="btn" id="again">Race again</button><button class="btn hide" id="tolobby">Back to lobby</button><button class="btn hide" id="nextlevel">Next Level</button><button class="btn hide" id="leavegame" style="background:#7a7a9a;box-shadow:0 6px 0 #55557a">Leave Game</button><button class="btn" id="tomenu" style="background:#4a6cff;box-shadow:0 6px 0 #2a3fa0">Menu</button></div></div>
 <div id="lobby" class="ov hide"><div class="card"><h1 style="font-size:34px">LOBBY</h1><div id="lcode"></div><div id="lcount" style="font-weight:700"></div>
 <div class="lname" id="lname2"></div><div class="lv" id="lv2"></div>
@@ -315,4 +321,4 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script></body></html>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script></body></html>
