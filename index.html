@@ -43,10 +43,9 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 .lb{padding:9px 0;border:0;border-radius:10px;font:inherit;font-weight:900;background:#e7e2ff;color:#2b1b5a;box-shadow:0 3px 0 #0002}
 .lb.on{background:var(--yel)}.lb:disabled{opacity:.35}
 .lname{font-weight:900;font-size:15px;margin-top:6px}
- #rotate{position:fixed;inset:0;z-index:20;background:#2b1b5a;color:white;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:900;font-size:22px}
-#rotate.show{display:flex}
+#splash{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#7ad7ff,#b072ff 58%,#ff8fab);color:#fff;text-align:center;padding:24px}#splash.hide{display:none!important}.splash-card{width:min(86vw,360px)}.splash-logo{font-size:clamp(58px,16vw,86px);font-weight:1000;line-height:.82;letter-spacing:-4px;color:#ff3d8b;text-shadow:0 5px 0 #ffc928,0 10px 0 #2b1b5a55;transform:rotate(-4deg)}.splash-sub{margin:26px 0 14px;font-weight:900;letter-spacing:2px}.load-track{height:16px;border:3px solid #fff;border-radius:20px;background:#2b1b5a55;overflow:hidden;box-shadow:0 4px 0 #2b1b5a44}#loadfill{height:100%;width:0;background:#ffc928;border-radius:20px;transition:width .22s ease}#loadpct{margin-top:10px;font-size:18px;font-weight:1000}#loadmsg{margin-top:7px;font-size:13px;font-weight:800;opacity:.95}
 </style></head><body>
- <div id="rotate">Phone ko horizontal ghumao aur FALL RUSH khelo!</div>
+<div id="splash"><div class="splash-card"><div class="splash-logo">FALL<br>RUSH</div><div class="splash-sub">GET READY TO RACE</div><div class="load-track"><div id="loadfill"></div></div><div id="loadpct">0%</div><div id="loadmsg">Starting game...</div></div></div>
 <div id="hud" class="hide"><button id="quit">✕</button><div id="lvl">LEVEL 1</div><div id="time">0.00</div><div id="bar"><div id="fill"></div></div><div id="toast"></div></div>
 <div id="big"></div>
 <button id="mute">🔊</button>
@@ -68,8 +67,11 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')}</script>
 <script>
-if(typeof THREE==='undefined'){document.getElementById('err').textContent='Could not load the 3D engine. Check your internet connection and reload the page.';throw new Error('THREE failed to load')}
+if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m.textContent='3D engine failed to load. Check internet and reload.';const p=document.getElementById('loadpct');if(p)p.textContent='ERROR';throw new Error('THREE failed to load')}
 const $=id=>document.getElementById(id);
+let loadValue=0,splashDone=false;
+function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value));if($('loadfill'))$('loadfill').style.width=loadValue+'%';if($('loadpct'))$('loadpct').textContent=Math.round(loadValue)+'%';if(message&&$('loadmsg'))$('loadmsg').textContent=message}
+loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
 let myColor=COLS[0],myName='Player';
 try{myName=localStorage.getItem('fr_name')||'';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c}catch(e){}
@@ -86,7 +88,8 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x7ad7ff);scene.f
 const cam=new THREE.PerspectiveCamera(65,1,.1,400);
 scene.add(new THREE.HemisphereLight(0xffffff,0xb090ff,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(30,60,20);scene.add(sun);
-function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('rotate').classList.toggle('show',innerHeight>innerWidth)}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+loadTo(58,'Building the race world...');
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 /* ---------- course builder (8 levels, each with its own layout) ---------- */
 const plats=[],obs=[];let ci=0,world=null,CPS=[{x:0,z:0}],FIN=-200,Z=0;
@@ -308,6 +311,6 @@ if(state==='done'){yaw+=dt*.5}
 }
 function render(){const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?14:8.5,cp_=Math.cos(pitch);
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz);
-R.render(scene,cam)}
-setLevel(Math.min(unlocked,level));respawn(false);requestAnimationFrame(frame);
+R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
+setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
 </script></body></html>
