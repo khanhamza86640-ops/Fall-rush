@@ -44,6 +44,26 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     return res.end('ok');
   }
+  const staticFiles = {
+    '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+    '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
+    '/icon.svg': ['icon.svg', 'image/svg+xml']
+  };
+  if (staticFiles[url]) {
+    const [file, type] = staticFiles[url];
+    return fs.readFile(path.join(__dirname, file), (err, buf) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('Asset not found');
+      }
+      res.writeHead(200, {
+        'Content-Type': type,
+        'Cache-Control': url === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
+        ...(url === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {})
+      });
+      res.end(buf);
+    });
+  }
   if (url === '/' || url === '/index.html') return serveIndex(req, res);
   if (url === '/status') {
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
