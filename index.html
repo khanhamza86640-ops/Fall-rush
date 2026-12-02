@@ -154,16 +154,18 @@ const inp={x:0,y:0},keys={};
 function respawn(snd_=true){const c=CPS[cp];P.set(c.x+sx,1,c.z);V.set(0,0,0);stun=0;yaw=0;if(snd_)SFX.resp()}
 function toast(s){$('toast').textContent=s;setTimeout(()=>{if($('toast').textContent===s)$('toast').textContent=''},2200)}
 function showHud(on){['hud','joy','jump'].forEach(i=>$(i).classList.toggle('hide',!on))}
-/* online races use a 1.2s countdown step so "GO!" lands on the server's 3.6s start time */
-function startRace(){runId++;ot=0;cp=0;respawn(false);raceT=0;$('time').textContent='0.00';$('fill').style.width='0%';state='count';$('menu').classList.add('hide');$('lobby').classList.add('hide');$('end').classList.add('hide');showHud(true);
-const iv=online?1200:900;let n=3;const step=()=>{if(state!=='count')return;if(n>0){$('big').textContent=n;SFX.tick();n--;setTimeout(step,iv)}else{$('big').textContent='GO!';SFX.go();state='race';setTimeout(()=>$('big').textContent='',700)}};step()}
+/* 2-second full-course camera flyover, then the synced 3-2-1-GO countdown. */
+let previewStarted=0;
+function startRace(){runId++;const thisRun=runId;ot=0;cp=0;respawn(false);raceT=0;$('time').textContent='0.00';$('fill').style.width='0%';state='preview';previewStarted=performance.now();me.visible=false;$('big').textContent='MAP PREVIEW';$('menu').classList.add('hide');$('lobby').classList.add('hide');$('end').classList.add('hide');showHud(true);
+setTimeout(()=>{if(state!=='preview'||thisRun!==runId)return;me.visible=true;state='count';const iv=online?1200:900;let n=3;const step=()=>{if(state!=='count'||thisRun!==runId)return;if(n>0){$('big').textContent=n;SFX.tick();n--;setTimeout(step,iv)}else{$('big').textContent='GO!';SFX.go();state='race';setTimeout(()=>$('big').textContent='',700)}};step()},2000)}
 function finish(){state='done';SFX.win();
 if(online){net({t:'fin'});$('big').textContent='FINISH!';setTimeout(()=>{if(state==='done')$('big').textContent=''},1800);toast('Waiting for other players…');return}
 if(level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}
 $('big').textContent='FINISH!';toast('Level '+level+' complete · '+raceT.toFixed(2)+'s');
 const id=++runId;setTimeout(()=>{if(state!=='done'||online||id!==runId)return;$('big').textContent='';
 if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You beat all '+LV.length+' levels!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
-$('play').onclick=()=>{prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
+function requestLandscape(){try{const el=document.documentElement;const fs=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):Promise.resolve();if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{});if(fs&&fs.then)fs.then(()=>screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(e){}} 
+$('play').onclick=()=>{requestLandscape();prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
 $('again').onclick=()=>{setLevel(1);startRace()};
 $('tomenu').onclick=()=>{if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
@@ -260,10 +262,10 @@ if(!r.gr){g.armL.rotation.z=1.2;g.armR.rotation.z=-1.2}else g.armL.rotation.z=g.
 g.body.rotation.x=r.st?g.body.rotation.x+dt*14:0}}
 function sendState(){if(!online||!ws||ws.readyState!==1||(state!=='race'&&state!=='count'&&state!=='done'))return;const n=performance.now();if(n-lastSend<50)return;lastSend=n;const q=v=>Math.round(v*100)/100;
 ws.send(JSON.stringify({t:'s',x:q(P.x),y:q(P.y),z:q(P.z),r:q(me.rotation.y),vx:q(V.x),vz:q(V.z),g:grounded?1:0,st:stun>0?1:0}))}
-$('quick').onclick=()=>{snd(1,.01);const p=prof();connect(()=>request({t:'quick',level,...p}))};
-$('create').onclick=()=>{snd(1,.01);const p=prof();connect(()=>request({t:'create',level,...p}))};
-$('join').onclick=()=>{snd(1,.01);const c=$('code').value.replace(/\D/g,'');if(c.length!==6)return setErr('Enter the 6-digit room code');const p=prof();connect(()=>request({t:'join',code:c,...p}))};
-$('start').onclick=()=>net({t:'start'});$('leave').onclick=()=>leaveOnline();$('quit').onclick=()=>$('tomenu').onclick();
+$('quick').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'quick',level,...p}))};
+$('create').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'create',level,...p}))};
+$('join').onclick=()=>{requestLandscape();snd(1,.01);const c=$('code').value.replace(/\D/g,'');if(c.length!==6)return setErr('Enter the 6-digit room code');const p=prof();connect(()=>request({t:'join',code:c,...p}))};
+$('start').onclick=()=>{requestLandscape();net({t:'start'})};$('leave').onclick=()=>leaveOnline();$('quit').onclick=()=>$('tomenu').onclick();
 $('nextlevel').onclick=()=>{net({t:'next'});$('nextlevel').disabled=true;$('nextlevel').textContent='Waiting…'};
 $('leavegame').onclick=()=>leaveOnline();
 $('tolobby').onclick=()=>{$('end').classList.add('hide');showHud(false);state='menu';cp=0;respawn(false);if(room){$('lobby').classList.remove('hide');drawLobby()}else leaveOnline()};
@@ -309,8 +311,8 @@ me.body.rotation.x=stun>0?me.body.rotation.x+dt*14:0;
 if(state==='done'){yaw+=dt*.5}
 }
 }
-function render(){const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?14:8.5,cp_=Math.cos(pitch);
-const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz);
+function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(performance.now()-previewStarted)/2000));const routeZ=10+(FIN-10)*progress;cam.position.set(0,30,routeZ+18);cam.lookAt(0,0,routeZ-16)}else{const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?14:8.5,cp_=Math.cos(pitch);
+const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
 </script></body></html>
