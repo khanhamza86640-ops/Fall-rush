@@ -49,14 +49,18 @@ jobs:
       - name: Force landscape orientation
         run: |
           python3 - <<'PY'
+          import xml.etree.ElementTree as ET
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          if 'android:screenOrientation=' not in s:
-              s = s.replace('<activity ', '<activity android:screenOrientation="landscape" ', 1)
-          if 'android:screenOrientation="landscape"' not in s:
-              raise SystemExit("Could not set landscape orientation")
-          p.write_text(s)
+          tree = ET.parse(p)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          activity = next((a for a in root.findall(".//activity") if a.get(ns + "name", "").endswith("MainActivity")), None)
+          if activity is None:
+              raise SystemExit("MainActivity not found in AndroidManifest.xml")
+          activity.set(ns + "screenOrientation", "landscape")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
 
       - name: Build debug APK
