@@ -1,0 +1,9 @@
+{
+  "appId": "com.fallrush.game",
+  "appName": "FALL RUSH",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
