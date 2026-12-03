@@ -334,7 +334,7 @@ me.position.copy(P);const hs=Math.hypot(V.x,V.z);if(window.frOnStep)window.frOnS
 if(hs>1&&stun<=0){let d=Math.atan2(V.x,V.z)-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,14*dt)}
 phase+=hs*dt*1.5;const sw=grounded?Math.sin(phase)*.9*Math.min(1,hs/6):0;
 me.legL.rotation.x=sw;me.legR.rotation.x=-sw;me.armL.rotation.x=-sw;me.armR.rotation.x=sw;
-if(!grounded){me.armL.rotation.z=me.armR.rotation.z=-1.2;me.armL.rotation.z*=-1}else{me.armL.rotation.z=me.armR.rotation.z=0}
+if(state==='done'&&window.frVictoryPose){me.armL.rotation.z=-1.35+Math.sin(t*8)*.22;me.armR.rotation.z=1.35-Math.sin(t*8)*.22;if(window.frVictoryPose==='spin')me.rotation.y+=dt*5;else if(window.frVictoryPose==='star')me.rotation.y+=dt*2.2}else if(!grounded){me.armL.rotation.z=me.armR.rotation.z=-1.2;me.armL.rotation.z*=-1}else{me.armL.rotation.z=me.armR.rotation.z=0}
 me.body.rotation.x=stun>0?me.body.rotation.x+dt*14:0;
 if(state==='done'){yaw+=dt*.5}
 }
