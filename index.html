@@ -146,11 +146,14 @@ function makeChar(color,skinId=mySkinId){
  const gender=(()=>{try{return localStorage.getItem('fr_gender')||((skinId%2===1)?'female':'male')}catch(e){return 'male'}})();
  const accentColors=[0xffd166,0x42e6d0,0xff6fae,0x9b7cff,0x7be36b,0xff9a45,0x68c9ff,0xffe06b,0xff6f61,0xb6f36b];
  const accent=mat(accentColors[skinId]||0xffd166);
- const torso=new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),suit);torso.scale.set(1.02,1.18,.82);torso.position.y=.94;g.add(torso);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.2,14),tone);neck.position.y=1.42;g.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,18),tone);head.scale.set(1,1.06,.9);head.position.y=1.77;g.add(head);
- [-.16,.16].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),white);eye.position.set(x,1.82,.365);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),black);pupil.position.set(x,1.82,.425);g.add(pupil)});
- const mouth=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,6,16,Math.PI),mat(0x8c4050));mouth.position.set(0,1.63,.39);mouth.rotation.z=Math.PI;g.add(mouth);
+ const hip=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.34,16),dark);hip.position.y=.69;g.add(hip);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(gender==='female'?.31:.34,gender==='female'?.25:.29,.76,18),suit);torso.position.y=1.12;g.add(torso);
+ const chest=new THREE.Mesh(new THREE.SphereGeometry(.36,18,14),suit);chest.scale.set(1,.68,.76);chest.position.y=1.39;g.add(chest);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.18,14),tone);neck.position.y=1.58;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,24,18),tone);head.scale.set(.96,1.08,.9);head.position.y=1.91;g.add(head);
+ [-.13,.13].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),white);eye.position.set(x,1.94,.315);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),black);pupil.position.set(x,1.94,.365);g.add(pupil)});
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),tone);nose.position.set(0,1.85,.36);g.add(nose);
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.06,.014,6,16,Math.PI),mat(0x8c4050));mouth.position.set(0,1.77,.34);mouth.rotation.z=Math.PI;g.add(mouth);
  if(gender==='female'){
   const hairMat=mat(skinId%4===1?0x5a2b27:skinId%4===3?0x3b235f:0x7a3e2c);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.45,18,12,0,Math.PI*2,0,Math.PI/2),hairMat);cap.position.y=2.02;g.add(cap);
@@ -162,12 +165,14 @@ function makeChar(color,skinId=mySkinId){
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.43,18,12,0,Math.PI*2,0,Math.PI/2),hairMat);hair.position.y=2.03;g.add(hair);
   const quiff=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),hairMat);quiff.scale.set(1.2,.7,.8);quiff.position.set(0,2.17,.17);g.add(quiff);
  }
- const limb=(x,y,geo,material)=>{const p=new THREE.Group();p.position.set(x,y,0);const m=new THREE.Mesh(geo,material);m.position.y=-.19;p.add(m);g.add(p);return p};
- g.legL=limb(-.2,.52,new THREE.CylinderGeometry(.13,.13,.4,10),dark);
- g.legR=limb(.2,.52,new THREE.CylinderGeometry(.13,.13,.4,10),dark);
- g.armL=limb(-.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
- g.armR=limb(.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
- [-.2,.2].forEach(x=>{const shoe=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),dark);shoe.scale.set(1,.58,1.35);shoe.position.set(x,.18,.06);g.add(shoe)});
+ const limb=(x,y,len,radius,material)=>{const p=new THREE.Group();p.position.set(x,y,0);const upper=new THREE.Mesh(new THREE.CylinderGeometry(radius*.88,radius,len,14),material);upper.position.y=-len/2;p.add(upper);const joint=new THREE.Mesh(new THREE.SphereGeometry(radius,12,10),material);joint.position.y=-len;p.add(joint);g.add(p);return p};
+ g.legL=limb(-.17,.58,.43,.105,dark);g.legR=limb(.17,.58,.43,.105,dark);
+ g.armL=limb(-.43,1.43,.48,.105,tone);g.armR=limb(.43,1.43,.48,.105,tone);
+ [-.17,.17].forEach(x=>{const shoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.13,.36),dark);shoe.position.set(x,.12,.1);g.add(shoe);const sole=new THREE.Mesh(new THREE.BoxGeometry(.24,.035,.37),accent);sole.position.set(x,.055,.1);g.add(sole)});
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.28,.035,8,20),accent);belt.position.y=.86;g.add(belt);
+ const badge=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.035),accent);badge.position.set(.12,1.28,.31);g.add(badge);
+ const handL=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),tone);handL.position.set(-.43,.91,0);g.add(handL);
+ const handR=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),tone);handR.position.set(.43,.91,0);g.add(handR);
  const band=new THREE.Mesh(new THREE.TorusGeometry(.39,.045,8,24),accent);band.position.set(0,1.46,0);band.rotation.x=Math.PI/2;g.add(band);
  const addEar=(x,rot=0)=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,12),accent);e.position.set(x,2.18,0);e.rotation.z=rot;g.add(e)};
  if(skinId===0){const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI/2),accent);cap.position.y=2.08;g.add(cap);const brim=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.06,16),accent);brim.position.set(0,2.02,.18);g.add(brim)}
