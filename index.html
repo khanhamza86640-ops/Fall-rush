@@ -80,7 +80,7 @@ function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value))
 loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
 let myColor=COLS[0],myName='Player',mySkinId=0;
-try{myName=localStorage.getItem('fr_name')||'';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=9)mySkinId=sid}catch(e){}
+try{myName=localStorage.getItem('fr_name')||'';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=9){mySkinId=sid;const skinColors={7:0x20c7c9,8:0x7c4dff,9:0x222b55};if(skinColors[sid])myColor=skinColors[sid]}}catch(e){}
 $('name').value=myName;
 COLS.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c.toString(16).padStart(6,'0');if(c===myColor)i.className='on';i.onclick=()=>{myColor=c;[...$('sw').children].forEach(x=>x.className='');i.className='on';rebuildPlayer()};$('sw').appendChild(i)});
 /* ---------- audio ---------- */
@@ -151,8 +151,8 @@ function makeChar(color,skinId=mySkinId){
  [-.16,.16].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),white);eye.position.set(x,1.82,.365);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),black);pupil.position.set(x,1.82,.425);g.add(pupil)});
  const mouth=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,6,16,Math.PI),mat(0x8c4050));mouth.position.set(0,1.63,.39);mouth.rotation.z=Math.PI;g.add(mouth);
  const limb=(x,y,geo,material)=>{const p=new THREE.Group();p.position.set(x,y,0);const m=new THREE.Mesh(geo,material);m.position.y=-.19;p.add(m);g.add(p);return p};
- g.legL=limb(-.2,.52,new THREE.CapsuleGeometry(.13,.27,4,8),dark);
- g.legR=limb(.2,.52,new THREE.CapsuleGeometry(.13,.27,4,8),dark);
+ g.legL=limb(-.2,.52,new THREE.CylinderGeometry(.13,.13,.4,10),dark);
+ g.legR=limb(.2,.52,new THREE.CylinderGeometry(.13,.13,.4,10),dark);
  g.armL=limb(-.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
  g.armR=limb(.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
  [-.2,.2].forEach(x=>{const shoe=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),dark);shoe.scale.set(1,.58,1.35);shoe.position.set(x,.18,.06);g.add(shoe)});
