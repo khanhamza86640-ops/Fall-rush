@@ -1,0 +1,42 @@
+name: Package FALL RUSH for itch.io
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "upgrade.js"
+      - "icon.svg"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "portal.html"
+      - ".github/workflows/itch-web-zip.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest game
+        uses: actions/checkout@v4
+
+      - name: Prepare itch.io HTML5 package
+        run: |
+          mkdir -p package
+          cp index.html upgrade.js icon.svg manifest.webmanifest sw.js portal.html package/
+          cd package
+          zip -9 -r ../FALL-RUSH-ITCH.zip .
+          cd ..
+          unzip -l FALL-RUSH-ITCH.zip
+          test -f package/index.html
+
+      - name: Upload itch.io ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FALL-RUSH-ITCH
+          path: FALL-RUSH-ITCH.zip
+          if-no-files-found: error
+          retention-days: 14
