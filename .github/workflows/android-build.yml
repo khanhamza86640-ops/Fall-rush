@@ -89,3 +89,21 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Package itch.io HTML5 game
+        run: |
+          mkdir -p itch-package
+          cp index.html upgrade.js icon.svg manifest.webmanifest sw.js portal.html itch-package/
+          cd itch-package
+          zip -9 -r ../FALL-RUSH-ITCH.zip .
+          cd ..
+          unzip -l FALL-RUSH-ITCH.zip
+          unzip -Z1 FALL-RUSH-ITCH.zip | grep -qx "index.html"
+
+      - name: Upload itch.io game ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FALL-RUSH-ITCH
+          path: FALL-RUSH-ITCH.zip
+          if-no-files-found: error
+          retention-days: 14
