@@ -79,8 +79,8 @@ let loadValue=0,splashDone=false;
 function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value));if($('loadfill'))$('loadfill').style.width=loadValue+'%';if($('loadpct'))$('loadpct').textContent=Math.round(loadValue)+'%';if(message&&$('loadmsg'))$('loadmsg').textContent=message}
 loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
-let myColor=COLS[0],myName='Player';
-try{myName=localStorage.getItem('fr_name')||'';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c}catch(e){}
+let myColor=COLS[0],myName='Player',mySkinId=0;
+try{myName=localStorage.getItem('fr_name')||'';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=9)mySkinId=sid}catch(e){}
 $('name').value=myName;
 COLS.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c.toString(16).padStart(6,'0');if(c===myColor)i.className='on';i.onclick=()=>{myColor=c;[...$('sw').children].forEach(x=>x.className='');i.className='on';rebuildPlayer()};$('sw').appendChild(i)});
 /* ---------- audio ---------- */
@@ -140,16 +140,38 @@ const b=new THREE.Mesh(new THREE.BoxGeometry(12,3,.5),new THREE.MeshBasicMateria
 const goo=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(L.goo));goo.rotation.x=-Math.PI/2;goo.position.set(0,-14,FIN/2);world.add(goo);
 const len=-FIN+40;for(let i=0;i<60;i++){const h=4+Math.random()*22,s=Math.random()<.5;const m=new THREE.Mesh(s?new THREE.CylinderGeometry(2+Math.random()*3,3+Math.random()*3,h,10):new THREE.SphereGeometry(3+Math.random()*4,12,10),mat(COLS[(i+n)%7]));
 const side=Math.random()<.5?-1:1;m.position.set(side*(22+Math.random()*50),-14+(s?h/2:2),-Math.random()*len+20);world.add(m)}}
-/* ---------- character (unchanged) ---------- */
-function makeChar(color){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16),mat(color));b.scale.set(1,1.15,1);b.position.y=.95;g.add(b);
-const white=mat(0xffffff),blk=mat(0x222222);
-[-.2,.2].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),white);e.position.set(x,1.15,.43);g.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),blk);p.position.set(x,1.15,.56);g.add(p)});
-const tip=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat(0xffffff));tip.position.y=1.72;g.add(tip);
-const limb=(x,y,geo)=>{const p=new THREE.Group();p.position.set(x,y,0);const m=new THREE.Mesh(geo,mat(color===0xffc928?0xff9a3c:0xffc928));m.position.y=-.2;p.add(m);g.add(p);return p};
-g.legL=limb(-.22,.45,new THREE.BoxGeometry(.28,.45,.34));g.legR=limb(.22,.45,new THREE.BoxGeometry(.28,.45,.34));
-g.armL=limb(-.6,1.1,new THREE.SphereGeometry(.2,10,8));g.armR=limb(.6,1.1,new THREE.SphereGeometry(.2,10,8));g.body=b;return g}
-let me=makeChar(myColor);scene.add(me);
-function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();scene.remove(me);me=makeChar(myColor);me.position.copy(p);me.rotation.y=r;scene.add(me)}
+/* ---------- original 3D party characters ---------- */
+function makeChar(color,skinId=mySkinId){
+ const g=new THREE.Group(),tone=mat(0xffc18d),suit=mat(color),dark=mat(0x26345b),white=mat(0xffffff),black=mat(0x172033);
+ const accentColors=[0xffd166,0x42e6d0,0xff6fae,0x9b7cff,0x7be36b,0xff9a45,0x68c9ff,0xffe06b,0xff6f61,0xb6f36b];
+ const accent=mat(accentColors[skinId]||0xffd166);
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),suit);torso.scale.set(1.02,1.18,.82);torso.position.y=.94;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.2,14),tone);neck.position.y=1.42;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,18),tone);head.scale.set(1,1.06,.9);head.position.y=1.77;g.add(head);
+ [-.16,.16].forEach(x=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),white);eye.position.set(x,1.82,.365);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),black);pupil.position.set(x,1.82,.425);g.add(pupil)});
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,6,16,Math.PI),mat(0x8c4050));mouth.position.set(0,1.63,.39);mouth.rotation.z=Math.PI;g.add(mouth);
+ const limb=(x,y,geo,material)=>{const p=new THREE.Group();p.position.set(x,y,0);const m=new THREE.Mesh(geo,material);m.position.y=-.19;p.add(m);g.add(p);return p};
+ g.legL=limb(-.2,.52,new THREE.CapsuleGeometry(.13,.27,4,8),dark);
+ g.legR=limb(.2,.52,new THREE.CapsuleGeometry(.13,.27,4,8),dark);
+ g.armL=limb(-.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
+ g.armR=limb(.53,1.13,new THREE.SphereGeometry(.19,14,12),tone);
+ [-.2,.2].forEach(x=>{const shoe=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),dark);shoe.scale.set(1,.58,1.35);shoe.position.set(x,.18,.06);g.add(shoe)});
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.39,.045,8,24),accent);band.position.set(0,1.46,0);band.rotation.x=Math.PI/2;g.add(band);
+ const addEar=(x,rot=0)=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,12),accent);e.position.set(x,2.18,0);e.rotation.z=rot;g.add(e)};
+ if(skinId===0){const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,16,10,0,Math.PI*2,0,Math.PI/2),accent);cap.position.y=2.08;g.add(cap);const brim=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.06,16),accent);brim.position.set(0,2.02,.18);g.add(brim)}
+ else if(skinId===1){addEar(-.22,-.22);addEar(.22,.22)}
+ else if(skinId===2){const a=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),accent);a.position.set(0,2.28,0);g.add(a);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.25,8),accent);stem.position.y=2.17;g.add(stem)}
+ else if(skinId===3){const visor=new THREE.Mesh(new THREE.BoxGeometry(.68,.2,.12),accent);visor.position.set(0,1.94,.36);g.add(visor);const dome=new THREE.Mesh(new THREE.SphereGeometry(.46,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x8deaff));dome.position.y=2.03;g.add(dome)}
+ else if(skinId===4){addEar(-.27,-.4);addEar(.27,.4);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),accent);gem.position.set(0,2.2,.08);g.add(gem)}
+ else if(skinId===5){const hood=new THREE.Mesh(new THREE.SphereGeometry(.49,18,14),accent);hood.scale.set(1.08,1.13,.98);hood.position.y=1.78;g.add(hood);const face=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),tone);face.position.set(0,1.77,.31);g.add(face)}
+ else if(skinId===6){addEar(-.25,-.3);addEar(.25,.3);const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,10),accent);horn.position.set(0,2.2,0);g.add(horn)}
+ else if(skinId===7){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),accent);leaf.scale.set(.45,1.5,.3);leaf.position.set(0,2.2,0);leaf.rotation.z=-.35;g.add(leaf)}
+ else if(skinId===8){const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,8,20),accent);ring.position.y=2.03;ring.rotation.x=Math.PI/2;g.add(ring)}
+ else {addEar(-.2,-.2);addEar(.2,.2);const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),accent);star.position.y=2.28;g.add(star)}
+ g.body=torso;return g
+}
+let me=makeChar(myColor,mySkinId);scene.add(me);
+function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();scene.remove(me);me=makeChar(myColor,mySkinId);me.position.copy(p);me.rotation.y=r;scene.add(me)}
 /* ---------- state ---------- */
 const P=new THREE.Vector3(),V=new THREE.Vector3();
 let state='menu',t=0,raceT=0,yaw=0,pitch=.42,cp=0,standing=null,grounded=false,coyote=0,jbuf=0,stun=0,phase=0,wasAir=false,ot=0,runId=0;
