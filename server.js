@@ -47,7 +47,8 @@ const server = http.createServer((req, res) => {
   const staticFiles = {
     '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
-    '/icon.svg': ['icon.svg', 'image/svg+xml']
+    '/icon.svg': ['icon.svg', 'image/svg+xml'],
+    '/upgrade.js': ['upgrade.js', 'application/javascript; charset=utf-8']
   };
   if (staticFiles[url]) {
     const [file, type] = staticFiles[url];
