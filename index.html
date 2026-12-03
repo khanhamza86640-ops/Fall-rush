@@ -223,10 +223,10 @@ function makeChar(color,skinId=mySkinId){
  // Pivoted limbs with rounded joints and hands; feet are attached to leg pivots.
  const limb=(x,y,upperLen,lowerLen,r,material,arm=false)=>{
    const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);
-   const upper=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.12,upperLen-r*2),6,12),material);upper.position.y=-upperLen/2;pivot.add(upper);
+   const upper=new THREE.Mesh(new THREE.CylinderGeometry(r*.88,r,upperLen,12),material);upper.position.y=-upperLen/2;pivot.add(upper);
    sphere(pivot,[r*1.08,r*1.08,r*1.08],[0,-upperLen,0],material,12);
    const lower=new THREE.Group();lower.position.y=-upperLen;pivot.add(lower);
-   const fore=new THREE.Mesh(new THREE.CapsuleGeometry(r*.82,Math.max(.1,lowerLen-r*1.6),6,12),arm? tone:material);fore.position.y=-lowerLen/2;lower.add(fore);
+   const fore=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r*.82,lowerLen,12),arm? tone:material);fore.position.y=-lowerLen/2;lower.add(fore);
    if(arm){sphere(lower,[r*1.35,r*1.25,r*1.2],[0,-lowerLen,0],tone,12)}
    else{
      const shoe=box(lower,[.31,.17,.43],[0,-lowerLen-.035,.09],dark,.06);
