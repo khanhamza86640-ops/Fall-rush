@@ -201,22 +201,22 @@ function makeChar(color,skinId=mySkinId){
  const dark=mat(0x28304e),white=mat(0xffffff),black=mat(0x20233a),blush=mat(0xf08c91);
  const sphere=(parent,sc,pos,m,seg=20)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,seg,16),m);o.scale.set(sc[0],sc[1],sc[2]);o.position.set(pos[0],pos[1],pos[2]);parent.add(o);return o};
  const box=(parent,sz,pos,m,round=.08)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sz[0],sz[1],sz[2]),m);o.position.set(pos[0],pos[1],pos[2]);parent.add(o);return o};
- // Short, rounded toy-like proportions with a wide expressive head and soft body silhouette.
- const pelvis=sphere(g,[.34,.22,.27],[0,.69,0],dark);
- const torso=sphere(g,[female?.39:.37,female?.48:.51,.31],[0,1.08,0],suit,24);
- const belly=sphere(g,[.29,.29,.285],[0,1.03,.035],suit,20);
- const neck=sphere(g,[.14,.14,.14],[0,1.48,0],tone);
- const headGroup=new THREE.Group();headGroup.position.y=1.83;g.add(headGroup);
- sphere(headGroup,[.43,.46,.39],[0,0,0],tone,28);
+ // Athletic full-body cartoon proportions with a smaller head and longer limbs.
+ const pelvis=sphere(g,[.29,.16,.23],[0,.72,0],dark);
+ const torso=sphere(g,[.31,.49,.245],[0,1.19,0],suit,24);
+ const belly=sphere(g,[.25,.30,.225],[0,1.16,.025],suit,20);
+ const neck=sphere(g,[.105,.12,.105],[0,1.53,0],tone);
+ const headGroup=new THREE.Group();headGroup.position.y=1.91;g.add(headGroup);
+ sphere(headGroup,[.34,.37,.32],[0,0,0],tone,28);
  // Eyes, brows, cheeks and smile face toward the camera (+Z).
  [-.145,.145].forEach(x=>{
-   sphere(headGroup,[.075,.092,.045],[x,.035,.342],white,14);
-   sphere(headGroup,[.036,.052,.025],[x+.012,.025,.382],black,12);
-   const brow=box(headGroup,[.13,.035,.035],[x,-.105,.35],hair,.015);brow.rotation.z=x<0?-.12:.12;
-   sphere(headGroup,[.085,.045,.025],[x*.0+(x<0?-.25:.25),-.13,.305],blush,12);
+   sphere(headGroup,[.06,.075,.035],[x*.82,.035,.277],white,14);
+   sphere(headGroup,[.03,.043,.02],[x*.82+.01,.025,.307],black,12);
+   const brow=box(headGroup,[.13,.035,.035],[x*.82,-.085,.285],hair,.015);brow.rotation.z=x<0?-.12:.12;
+   sphere(headGroup,[.085,.045,.025],[x*.0+(x<0?-.20:.20),-.11,.25],blush,12);
  });
- sphere(headGroup,[.055,.05,.05],[0,-.075,.37],tone,12);
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.085,.018,7,18,Math.PI),mat(0x8e4850));smile.position.set(0,-.19,.34);smile.rotation.z=Math.PI;headGroup.add(smile);
+ sphere(headGroup,[.055,.05,.05],[0,-.065,.30],tone,12);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.085,.018,7,18,Math.PI),mat(0x8e4850));smile.position.set(0,-.16,.275);smile.rotation.z=Math.PI;headGroup.add(smile);
  // Hair silhouette differs by character and gender.
  if(female){
    sphere(headGroup,[.45,.23,.41],[0,.29,-.005],hair,22);
@@ -285,9 +285,9 @@ function makeChar(color,skinId=mySkinId){
    }
    pivot.userData.lower=lower;return pivot;
  };
- const legSpread=female?.19:.17;
- g.legL=limb(-legSpread,.66,.31,.25,.13,dark,false);g.legR=limb(legSpread,.66,.31,.25,.13,dark,false);
- g.armL=limb(-.43,1.36,.34,.25,.115,tone,true);g.armR=limb(.43,1.36,.34,.25,.115,tone,true);
+ const legSpread=.145;
+ g.legL=limb(-legSpread,.70,.43,.34,.115,dark,false);g.legR=limb(legSpread,.70,.43,.34,.115,dark,false);
+ g.armL=limb(-.36,1.48,.43,.32,.095,tone,true);g.armR=limb(.36,1.48,.43,.32,.095,tone,true);
  g.body=torso;g.head=headGroup;g.gender=gender;g.userData.walkPhase=0;
  return g
 }
