@@ -22,7 +22,19 @@ const skins=[
 {id:16,name:'Cosmic Boy',gender:'male',rarity:'MYTHIC',color:0x5b46c8,cost:75,currency:'gems'},
 {id:17,name:'Crystal Girl',gender:'female',rarity:'MYTHIC',color:0x56d9e8,cost:75,currency:'gems'},
 {id:18,name:'Dino Boy',gender:'male',rarity:'EPIC',color:0x65b84a,cost:650,currency:'coins'},
-{id:19,name:'Daisy Girl',gender:'female',rarity:'EPIC',color:0xff91a4,cost:650,currency:'coins'}];
+{id:19,name:'Daisy Style',gender:'male',rarity:'EPIC',color:0xff91a4,cost:650,currency:'coins'}
+,{id:20,name:'Frost Guardian',gender:'male',rarity:'LEGENDARY',color:0x75dff5,cost:950,currency:'coins'}
+,{id:21,name:'Volcano Knight',gender:'male',rarity:'MYTHIC',color:0xe94b32,cost:85,currency:'gems'}
+,{id:22,name:'Galaxy Pilot',gender:'male',rarity:'EPIC',color:0x4856d8,cost:750,currency:'coins'}
+,{id:23,name:'Desert Ranger',gender:'male',rarity:'RARE',color:0xc58b48,cost:450,currency:'coins'}
+,{id:24,name:'Mecha Titan',gender:'male',rarity:'MYTHIC',color:0x36c9bb,cost:95,currency:'gems'}
+,{id:25,name:'Royal Samurai',gender:'male',rarity:'LEGENDARY',color:0xc32e50,cost:1100,currency:'coins'}
+,{id:26,name:'Jelly Knight',gender:'male',rarity:'EPIC',color:0x58c8ed,cost:800,currency:'coins'}
+,{id:27,name:'Pumpkin Hero',gender:'male',rarity:'RARE',color:0xff8a24,cost:500,currency:'coins'}
+,{id:28,name:'Thunder Ace',gender:'male',rarity:'MYTHIC',color:0xf4d32e,cost:110,currency:'gems'}
+,{id:29,name:'Deep Sea Diver',gender:'male',rarity:'EPIC',color:0x2376b9,cost:850,currency:'coins'}
+,{id:30,name:'Emerald Beast',gender:'male',rarity:'LEGENDARY',color:0x28a86b,cost:1200,currency:'coins'}
+,{id:31,name:'Neon Phantom',gender:'male',rarity:'MYTHIC',color:0xb44cff,cost:125,currency:'gems'}];
 const victories=[{id:'wave',name:'Winner Wave',cost:0,currency:'free',rarity:'COMMON'},{id:'spin',name:'Victory Spin',cost:150,currency:'coins',rarity:'RARE'},{id:'super',name:'Super Pose',cost:300,currency:'coins',rarity:'EPIC'},{id:'star',name:'Star Burst',cost:15,currency:'gems',rarity:'LEGENDARY'}];
 const trails=[{id:'puff',name:'Cloud Puffs',cost:0,currency:'free',color:0xffffff},{id:'spark',name:'Neon Sparks',cost:120,currency:'coins',color:0x4cc9f0},{id:'confetti',name:'Party Confetti',cost:250,currency:'coins',color:0xffc928},{id:'flame',name:'Fire Trail',cost:15,currency:'gems',color:0xff6b35}];
 function read(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v}catch(e){return d}}
@@ -38,7 +50,7 @@ function open(p){page=p;document.getElementById('fr-panel').classList.add('open'
 function close(){document.getElementById('fr-panel').classList.remove('open')}
 function setTabs(arr){const t=document.getElementById('fr-tabs');t.innerHTML=arr.map(x=>'<button data-filter="'+x[0]+'" class="'+(filter===x[0]?'active':'')+'">'+x[1]+'</button>').join('');t.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()})}
 function button(label,fn,disabled){const b=document.createElement('button');b.className='fr-action';b.textContent=label;b.disabled=!!disabled;b.onclick=fn;return b}
-function renderSkins(){setTabs([['all','ALL'],['male','BOYS'],['female','GIRLS'],['owned','OWNED'],['coins','COINS'],['gems','DIAMONDS']]);const root=document.getElementById('fr-content');root.innerHTML='<div id="fr-grid"></div><div class="fr-info" id="fr-info">Choose a skin to preview it on your 3D runner, then equip it. Collection saves on this device.</div>';const grid=document.getElementById('fr-grid');skins.filter(s=>filter==='owned'?owned.includes(s.id):filter==='male'?s.gender==='male':filter==='female'?s.gender==='female':filter==='coins'?s.currency==='coins':filter==='gems'?s.currency==='gems':true).forEach(s=>{const card=document.createElement('div');card.className='fr-card '+s.rarity.toLowerCase();const av=document.createElement('div');av.className='fr-avatar';av.style.setProperty('--skin',hex(s.color));av.style.setProperty('--accent',hex((s.color^0x55aaff)&0xffffff));av.innerHTML='<i></i>';const name=document.createElement('b');name.textContent=s.name;const rarity=document.createElement('div');rarity.className='fr-rarity';rarity.textContent=(s.gender==='female'?'♀ GIRL · ':'♂ BOY · ')+s.rarity;const cost=document.createElement('small');cost.textContent=s.cost===0?'STARTER':(s.currency==='gems'?'💎 ':'🪙 ')+s.cost;const has=owned.includes(s.id),selected=typeof mySkinId!=='undefined'&&mySkinId===s.id;const act=button(has?(selected?'EQUIPPED':'EQUIP'):'UNLOCK',()=>{if(!has){if(s.currency==='gems'?wallet.gems<s.cost:wallet.coins<s.cost){document.getElementById('fr-info').textContent='Not enough currency. Complete races to earn more!';return}if(s.currency==='gems')wallet.gems-=s.cost;else wallet.coins-=s.cost;owned.push(s.id)}mySkinId=s.id;myColor=s.color;try{localStorage.setItem('fr_skin',String(s.id));localStorage.setItem('fr_col',String(s.color));localStorage.setItem('fr_gender',s.gender)}catch(e){}if(typeof rebuildPlayer==='function')rebuildPlayer();save();render()},selected);card.append(av,name,rarity,cost,act);grid.append(card)})}
+function renderSkins(){setTabs([['all','ALL'],['male','ALL SKINS'],['owned','OWNED'],['coins','COINS'],['gems','DIAMONDS']]);const root=document.getElementById('fr-content');root.innerHTML='<div id="fr-grid"></div><div class="fr-info" id="fr-info">Choose a skin to preview it on your 3D runner, then equip it. Collection saves on this device.</div>';const grid=document.getElementById('fr-grid');skins.filter(s=>filter==='owned'?owned.includes(s.id):filter==='male'?s.gender==='male':filter==='coins'?s.currency==='coins':filter==='gems'?s.currency==='gems':true).forEach(s=>{const card=document.createElement('div');card.className='fr-card '+s.rarity.toLowerCase();const av=document.createElement('div');av.className='fr-avatar';av.style.setProperty('--skin',hex(s.color));av.style.setProperty('--accent',hex((s.color^0x55aaff)&0xffffff));av.innerHTML='<i></i>';const name=document.createElement('b');name.textContent=s.name;const rarity=document.createElement('div');rarity.className='fr-rarity';rarity.textContent=(s.gender==='female'?'♀ GIRL · ':'♂ BOY · ')+s.rarity;const cost=document.createElement('small');cost.textContent=s.cost===0?'STARTER':(s.currency==='gems'?'💎 ':'🪙 ')+s.cost;const has=owned.includes(s.id),selected=typeof mySkinId!=='undefined'&&mySkinId===s.id;const act=button(has?(selected?'EQUIPPED':'EQUIP'):'UNLOCK',()=>{if(!has){if(s.currency==='gems'?wallet.gems<s.cost:wallet.coins<s.cost){document.getElementById('fr-info').textContent='Not enough currency. Complete races to earn more!';return}if(s.currency==='gems')wallet.gems-=s.cost;else wallet.coins-=s.cost;owned.push(s.id)}mySkinId=s.id;myColor=s.color;try{localStorage.setItem('fr_skin',String(s.id));localStorage.setItem('fr_col',String(s.color));localStorage.setItem('fr_gender',s.gender)}catch(e){}if(typeof rebuildPlayer==='function')rebuildPlayer();save();render()},selected);card.append(av,name,rarity,cost,act);grid.append(card)})}
 function renderDaily(){setTabs([]);const now=new Date(),day=now.getDate(),today=now.getFullYear()+'-'+now.getMonth()+'-'+day,done=localStorage.getItem(K.daily)===today;const root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">🎁 DAILY REWARDS · Roz login karo aur reward lo!</div><div class="fr-calendar">'+Array.from({length:25},(_,i)=>'<div class="fr-day '+(i+1<day?'done':i+1>day?'lock':'')+'">DAY '+(i+1)+'<span>'+(i%7===6?'💎 3':'🪙 '+(50+(i+1)*5))+'</span></div>').join('')+'</div><button class="fr-claim" id="fr-claim">'+(done?'CLAIMED TODAY':'🎁 CLAIM TODAY\'S REWARD')+'</button><div class="fr-info">Ek din mein ek reward. Progress isi phone mein save hoti hai.</div>';document.getElementById('fr-claim').disabled=done;document.getElementById('fr-claim').onclick=()=>{const coins=50+day*5,gems=day%7===0?3:0;wallet.coins+=coins;wallet.gems+=gems;localStorage.setItem(K.daily,today);save();render()}}
 function renderPass(){setTabs([]);const tier=Math.min(20,Math.floor(xp/100)),root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">⭐ PARTY PASS · Race complete karo, XP kamao aur rewards unlock karo.<br>XP: '+xp+' / 2000</div><div class="fr-progress"><i style="width:'+Math.min(100,xp/20)+'%"></i></div><div id="fr-tiers"></div><div class="fr-info">Har race complete karne par 100 XP milte hain.</div>';const box=document.getElementById('fr-tiers');for(let n=1;n<=20;n++){const gem=n%5===0,reward=gem?5:100+n*10,row=document.createElement('div');row.className='fr-tier';const no=document.createElement('strong');no.textContent=n;const label=document.createElement('div');label.innerHTML='<b>LEVEL '+n+'</b><br><small>'+(gem?'💎 '+reward+' diamonds':'🪙 '+reward+' coins')+'</small>';const claim=document.createElement('button');claim.textContent=claimed.includes(n)?'CLAIMED':n<=tier?'CLAIM':'LOCKED';claim.disabled=n>tier||claimed.includes(n);claim.onclick=()=>{if(gem)wallet.gems+=reward;else wallet.coins+=reward;claimed.push(n);save();render()};row.append(no,label,claim);box.append(row)}}
 function renderClubs(){setTabs([]);const root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">🏆 CLUBS · Create Club ya available club join karo.<br>Abhi clubs ka local demo hai; online shared clubs server update ke baad connect honge.</div><input class="fr-input" id="fr-club-name" maxlength="18" placeholder="Club name (3–18 letters)"><button class="fr-claim" id="fr-create">＋ CREATE CLUB</button><div id="fr-club-list"></div>';document.getElementById('fr-create').onclick=()=>{const name=document.getElementById('fr-club-name').value.trim();if(name.length<3){document.getElementById('fr-club-name').placeholder='At least 3 letters chahiye';return}if(clubs.some(c=>c.name.toLowerCase()===name.toLowerCase()))return;if(clubs.length<20)clubs.unshift({name,members:1,joined:true,score:0});save();render()};const list=document.getElementById('fr-club-list');clubs.forEach(c=>{const row=document.createElement('div');row.className='fr-club';const b=document.createElement('b');b.textContent='🏅 '+c.name;const small=document.createElement('small');small.textContent=' · '+c.members+'/50 MEMBERS · '+c.score+' POINTS';const join=document.createElement('button');join.textContent=c.joined?'JOINED':'JOIN';join.disabled=!!c.joined;join.onclick=()=>{c.joined=true;c.members=Math.min(50,c.members+1);save();render()};row.append(b,small,join);list.append(row)})}
@@ -53,4 +65,88 @@ function nav(){const host=document.querySelector('#menu');if(!host||document.get
 function init(){css();buildPanel();nav();updateWallet()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.frAwardRace=award;
+
+/* Premium lobby ambience, single male avatar, and expanded 3D costume set. */
+function addPremiumSkinParts(g,id){
+  if(!window.THREE||id<20)return;
+  const M=THREE.Mesh,mat=(c,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:metal});
+  const gold=mat(0xffd45b,.65),dark=mat(0x20264a,.35),accent=mat([0x75dff5,0xe94b32,0x4856d8,0xc58b48,0x36c9bb,0xc32e50,0x58c8ed,0xff8a24,0xf4d32e,0x2376b9,0x28a86b,0xb44cff][id-20],.25);
+  const sphere=(parent,x,y,z,sx,sy,sz,ma)=>{const o=new M(new THREE.SphereGeometry(1,16,12),ma);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o};
+  const box=(parent,x,y,z,sx,sy,sz,ma)=>{const o=new M(new THREE.BoxGeometry(sx,sy,sz),ma);o.position.set(x,y,z);parent.add(o);return o};
+  if(id===20){sphere(g,0,1.96,-.27,.48,.48,.42,accent);[-1,1].forEach(s=>{const h=new M(new THREE.ConeGeometry(.13,.42,8),gold);h.position.set(s*.28,2.35,-.12);h.rotation.z=s*-.5;g.add(h)})}
+  if(id===21||id===25){const crown=new M(new THREE.ConeGeometry(.46,.42,6),gold);crown.position.y=2.35;g.add(crown);box(g,0,1.18,-.36,.72,.7,.1,accent)}
+  if(id===22||id===24){const helmet=sphere(g,0,2.02,0,.49,.43,.43,accent);sphere(g,0,1.98,.39,.25,.13,.07,gold);[-1,1].forEach(s=>box(g,s*.43,1.35,0,.18,.38,.28,dark))}
+  if(id===23||id===27||id===29){const hat=new M( new THREE.CylinderGeometry(.24,.32,.18,12),accent);hat.position.y=2.33;g.add(hat);box(g,0,2.24,.18,.72,.06,.3,gold);if(id===29)sphere(g,0,1.3,-.38,.34,.42,.18,accent)}
+  if(id===26||id===30){[-1,1].forEach(s=>{const ear=new M(new THREE.ConeGeometry(.17,.42,7),accent);ear.position.set(s*.31,2.34,-.02);ear.rotation.z=s*.3;g.add(ear)});sphere(g,0,1.15,-.38,.44,.38,.18,dark)}
+  if(id===28||id===31){[-1,1].forEach(s=>{const wing=new M(new THREE.ConeGeometry(.2,.72,8),accent);wing.position.set(s*.48,1.45,-.27);wing.rotation.z=s*-.85;g.add(wing)});const star=new M(new THREE.OctahedronGeometry(.17),gold);star.position.set(0,1.42,.37);g.add(star)}
+  if(id===24||id===30){[-1,1].forEach(s=>sphere(g,s*.45,1.42,.02,.16,.19,.18,gold))}
+  if(id===25){const sword=box(g,.48,1.04,-.05,.1,.68,.12,gold);sword.rotation.z=-.35}
+  if(id===31){const halo=new M(new THREE.TorusGeometry(.43,.055,8,32),gold);halo.position.y=2.48;halo.rotation.x=.3;g.add(halo)}
+}
+if(typeof makeChar==='function'&&!window.frPremiumChar){
+  const baseMakeChar=makeChar;
+  makeChar=function(color,id){const g=baseMakeChar(color,id);addPremiumSkinParts(g,id||0);return g};
+  window.frPremiumChar=true;
+}
+try{
+  const sid=Number(localStorage.getItem('fr_skin')||0);
+  if(Number.isInteger(sid)&&sid>=0&&sid<=31){mySkinId=sid;const found=skins.find(s=>s.id===sid);if(found){myColor=found.color;localStorage.setItem('fr_gender','male');if(typeof rebuildPlayer==='function')rebuildPlayer()}}
+  localStorage.setItem('fr_gender','male');
+}catch(e){}
+function hideGenderToggle(){
+  const gender=document.querySelector('.gender-pick');if(gender)gender.style.display='none';
+  const oldGrid=document.getElementById('skin-grid');if(oldGrid)oldGrid.style.display='none';
+  const labels=[...document.querySelectorAll('#menu .profile-label')];labels.forEach(x=>{if(/CHOOSE YOUR SKIN/i.test(x.textContent))x.style.display='none'});
+}
+hideGenderToggle();
+const premiumStyle=document.createElement('style');
+premiumStyle.textContent=`
+#menu .home-card{background:linear-gradient(145deg,#182d78ee,#3520a5ee 58%,#5b20a0ee)!important;border:2px solid #9deaff!important;box-shadow:0 14px 0 #151052,0 22px 50px #08052c88!important;border-radius:24px!important}
+#menu .home-brand h1{color:#fff!important;text-shadow:0 4px 0 #ffb928,0 8px 0 #141052!important;letter-spacing:-2px}
+#menu .home-kicker,#menu .profile-label,#menu .home-section{color:#ffe36c!important}
+#menu .currency{border:2px solid #7de5ff!important;box-shadow:0 4px 0 #101044!important}
+#menu .home-play{background:linear-gradient(100deg,#ffe044,#ff9e1c)!important;color:#29145c!important;border:3px solid white!important;box-shadow:0 7px 0 #9b5412!important}
+#fr-nav{bottom:max(9px,env(safe-area-inset-bottom))!important}
+#fr-panel{backdrop-filter:blur(8px)}
+`;
+document.head.appendChild(premiumStyle);
+/* WebAudio starts on the first user gesture (mobile browsers block autoplay). */
+let musicCtx=null,musicTimer=null,musicMode='off',musicStep=0;
+function stopMusic(){if(musicTimer){clearTimeout(musicTimer);musicTimer=null}if(musicCtx){try{musicCtx.close()}catch(e){}musicCtx=null}musicMode='off'}
+function startMusic(mode){
+  if(localStorage.getItem('fr_music_muted')==='1')return;
+  if(musicMode===mode&&musicCtx)return;
+  stopMusic();musicMode=mode;
+  try{musicCtx=new(window.AudioContext||window.webkitAudioContext)();const ctx=musicCtx;const master=ctx.createGain();master.gain.value=mode==='intro'?.065:.027;master.connect(ctx.destination);
+    const intro=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];
+    const lobby=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,220,261.63,329.63,261.63];
+    const seq=mode==='intro'?intro:lobby,tempo=mode==='intro'?190:520;
+    const play=()=>{if(!musicCtx||musicMode!==mode)return;const now=ctx.currentTime,base=seq[musicStep%seq.length];[base,base*1.25].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=hz;g.gain.setValueAtTime(i?.13:.34,now);g.gain.exponentialRampToValueAtTime(.001,now+(mode==='intro'?.22:.62));o.connect(g);g.connect(master);o.start(now);o.stop(now+(mode==='intro'?.23:.64))});musicStep++;musicTimer=setTimeout(play,tempo)};
+    play();
+  }catch(e){musicMode='off'}
+}
+const splash=document.getElementById('splash');
+if(splash)splash.addEventListener('pointerdown',()=>startMusic('intro'),{passive:true});
+const menu=document.getElementById('menu');
+if(menu){
+  menu.addEventListener('click',e=>{
+    const id=e.target&&e.target.id;
+    if(id==='play'||id==='quick'||id==='create'||id==='join')stopMusic();
+  },true);
+}
+const observer=new MutationObserver(()=>{
+  if(!menu)return;
+  if(!menu.classList.contains('hide')&&!document.getElementById('fr-panel')?.classList.contains('open'))startMusic('lobby');
+  else if(menu.classList.contains('hide'))stopMusic();
+});
+if(menu)observer.observe(menu,{attributes:true,attributeFilter:['class']});
+document.getElementById('mute')?.addEventListener('click',()=>{
+  const mutedNow=localStorage.getItem('fr_music_muted')==='1';
+  localStorage.setItem('fr_music_muted',mutedNow?'0':'1');
+  if(mutedNow)startMusic(menu&&!menu.classList.contains('hide')?'lobby':'intro');else stopMusic();
+});
+/* keep the lobby character gently alive while idle */
+const oldParticles=window.frUpdateParticles;
+window.frUpdateParticles=function(dt){if(oldParticles)oldParticles(dt);if(menu&&!menu.classList.contains('hide')&&typeof me!=='undefined'&&me){const t=performance.now()/1000;me.position.y+=Math.sin(t*2.1)*.0009;me.rotation.y+=dt*.12}};
+
 })();
