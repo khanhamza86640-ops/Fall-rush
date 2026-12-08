@@ -59,7 +59,7 @@ const server = http.createServer((req, res) => {
       }
       res.writeHead(200, {
         'Content-Type': type,
-        'Cache-Control': url === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
+        'Cache-Control': (url === '/sw.js' || url === '/upgrade.js') ? 'no-cache' : 'public, max-age=3600',
         ...(url === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {})
       });
       res.end(buf);
