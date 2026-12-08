@@ -95,6 +95,52 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 .lb.on{background:var(--yel)}.lb:disabled{opacity:.35}
 .lname{font-weight:900;font-size:15px;margin-top:6px}
 #splash{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#7ad7ff,#b072ff 58%,#ff8fab);color:#fff;text-align:center;padding:24px}#splash.hide{display:none!important}.splash-card{width:min(86vw,360px)}.splash-logo{font-size:clamp(58px,16vw,86px);font-weight:1000;line-height:.82;letter-spacing:-4px;color:#ff3d8b;text-shadow:0 5px 0 #ffc928,0 10px 0 #2b1b5a55;transform:rotate(-4deg)}.splash-sub{margin:26px 0 14px;font-weight:900;letter-spacing:2px}.load-track{height:16px;border:3px solid #fff;border-radius:20px;background:#2b1b5a55;overflow:hidden;box-shadow:0 4px 0 #2b1b5a44}#loadfill{height:100%;width:0;background:#ffc928;border-radius:20px;transition:width .22s ease}#loadpct{margin-top:10px;font-size:18px;font-weight:1000}#loadmsg{margin-top:7px;font-size:13px;font-weight:800;opacity:.95}
+</style><style id="fr-lobby-layout-v2">
+/* Rebuilt landscape lobby: clean anchors, open character stage, no vertical button pile. */
+#menu{padding:0!important;overflow:hidden!important;align-items:stretch!important;justify-content:stretch!important;background:linear-gradient(90deg,#10104430,#10104408 48%,#10104430)!important}
+#menu .home-card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block!important;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:#fff!important}
+#menu .currency-row{position:absolute!important;top:max(16px,env(safe-area-inset-top))!important;right:22px!important;left:auto!important;width:auto!important;display:flex!important;gap:9px!important;z-index:3!important}
+#menu .currency{min-width:112px!important;padding:7px 11px!important}
+#menu .home-brand{position:absolute!important;top:20px!important;left:24px!important;width:240px!important;text-align:left!important;z-index:3!important}
+#menu .home-brand h1{font-size:clamp(38px,6vw,58px)!important;line-height:.86!important}
+#menu .home-brand p{font-size:12px!important;margin-top:6px!important}
+#menu .profile-label:first-of-type{position:absolute!important;top:142px!important;left:26px!important;margin:0!important;z-index:3!important}
+#menu #name{position:absolute!important;top:164px!important;left:24px!important;width:220px!important;z-index:3!important}
+#menu #sw{position:absolute!important;top:207px!important;left:24px!important;width:220px!important;z-index:3!important}
+#menu .gender-pick,#menu #skin-grid,#menu .profile-label:nth-of-type(2),#menu #lname,#menu #lv{display:none!important}
+#menu .home-play{position:absolute!important;right:26px!important;bottom:26px!important;width:min(28vw,270px)!important;margin:0!important;z-index:4!important;padding:16px 10px!important;font-size:23px!important}
+#menu .home-section{position:absolute!important;right:26px!important;bottom:105px!important;width:min(28vw,270px)!important;margin:0!important;text-align:center!important;z-index:4!important}
+#menu #quick{position:absolute!important;right:26px!important;bottom:64px!important;width:min(28vw,270px)!important;margin:0!important;padding:10px!important;z-index:4!important}
+#menu #create{position:absolute!important;left:24px!important;bottom:22px!important;width:190px!important;margin:0!important;padding:11px 6px!important;font-size:13px!important;z-index:4!important}
+#menu .row{position:absolute!important;left:224px!important;bottom:22px!important;width:190px!important;margin:0!important;z-index:4!important;gap:5px!important}
+#menu .row input{min-width:0!important;padding:9px 5px!important;font-size:12px!important}
+#menu .row .btn{flex:0 0 62px!important;padding:9px 4px!important}
+#menu #err{position:absolute!important;left:24px!important;bottom:67px!important;margin:0!important;z-index:4!important}
+#menu small{display:none!important}
+#fr-nav{left:50%!important;bottom:12px!important;width:min(38vw,390px)!important;grid-template-columns:repeat(3,1fr)!important;padding:6px!important;gap:5px!important;z-index:8!important}
+#fr-nav button{padding:7px 3px!important;font-size:10px!important}
+@media(max-width:700px){
+ #menu .home-brand{top:12px!important;left:14px!important;width:190px!important}
+ #menu .home-brand h1{font-size:38px!important}
+ #menu .currency-row{top:12px!important;right:10px!important;gap:5px!important}
+ #menu .currency{min-width:82px!important;padding:5px 6px!important}
+ #menu .currency span{font-size:15px!important}#menu .currency b{font-size:13px!important}#menu .currency small{font-size:8px!important}
+ #menu .profile-label:first-of-type{top:112px!important;left:15px!important}
+ #menu #name{top:134px!important;left:13px!important;width:170px!important}
+ #menu #sw{top:175px!important;left:13px!important;width:170px!important;gap:4px!important}
+ #menu #sw i{width:21px!important;height:21px!important}
+ #menu .home-play{right:12px!important;bottom:12px!important;width:190px!important;font-size:18px!important;padding:12px 6px!important}
+ #menu .home-section{right:12px!important;bottom:88px!important;width:190px!important}
+ #menu #quick{right:12px!important;bottom:48px!important;width:190px!important;padding:8px!important;font-size:13px!important}
+ #menu #create{left:12px!important;bottom:12px!important;width:130px!important;font-size:10px!important;padding:9px 3px!important}
+ #menu .row{left:148px!important;bottom:12px!important;width:135px!important}
+ #menu .row .btn{flex-basis:48px!important}
+ #menu #err{left:12px!important;bottom:48px!important;font-size:11px!important}
+ #fr-nav{width:min(43vw,300px)!important;bottom:10px!important;left:50%!important}
+}
+@media(orientation:portrait){
+ #menu .home-card{width:100vw!important;height:100dvh!important}
+}
 </style></head><body>
 <div id="splash"><div class="splash-card"><div class="splash-logo">FALL<br>RUSH</div><div class="splash-sub">GET READY TO RACE</div><div class="load-track"><div id="loadfill"></div></div><div id="loadpct">0%</div><div id="loadmsg">Starting game...</div></div></div>
 <div id="hud" class="hide"><button id="quit">✕</button><div id="lvl">LEVEL 1</div><div id="time">0.00</div><div id="bar"><div id="fill"></div></div><div id="toast"></div></div>
@@ -258,9 +304,9 @@ if(level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}
 $('big').textContent='FINISH!';toast('Level '+level+' complete · '+raceT.toFixed(2)+'s');
 const id=++runId;setTimeout(()=>{if(state!=='done'||online||id!==runId)return;$('big').textContent='';
 if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You beat all '+LV.length+' levels!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
-async function requestLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}}
+async function requestLandscape(){const el=document.documentElement;try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Orientation lock before fullscreen unavailable:',e)}try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable:',e)}try{if(screen.orientation&&screen.orientation.type&&!screen.orientation.type.startsWith('landscape')&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}}
 $('splash').addEventListener('pointerdown',()=>requestLandscape(),{once:true}); 
-$('play').onclick=()=>{requestLandscape();prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
+$('play').onclick=async()=>{await requestLandscape();prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
 $('again').onclick=()=>{setLevel(1);startRace()};
 $('tomenu').onclick=()=>{if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
