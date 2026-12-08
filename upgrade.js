@@ -153,3 +153,75 @@ const oldParticles=window.frUpdateParticles;
 window.frUpdateParticles=function(dt){if(oldParticles)oldParticles(dt);if(menu&&!menu.classList.contains('hide')&&typeof me!=='undefined'&&me){const t=performance.now()/1000;me.position.y+=Math.sin(t*2.1)*.0009;me.rotation.y+=dt*.12}};
 
 })();
+
+/* FALL RUSH lobby refresh: full-screen reference-inspired layout + real gender toggle. */
+(function(){
+'use strict';
+const css=document.createElement('style');
+css.id='fr-lobby-refresh';
+css.textContent=
+'#menu{position:fixed!important;inset:0!important;padding:0!important;overflow:hidden!important;align-items:stretch!important;justify-content:stretch!important;background:radial-gradient(ellipse at 50% 45%,#1b1b30 0%,#080811 65%,#030307 100%)!important}'+
+'#menu>.home-card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}'+
+'#menu .home-brand{position:absolute!important;top:18px!important;left:22px!important;z-index:4!important;text-align:left!important}'+
+'#menu .home-brand h1{font-size:clamp(32px,6vw,58px)!important;color:#fff!important;text-shadow:0 3px 0 #555!important}'+
+'#menu .home-brand p,#menu .home-kicker{color:#aaa!important}'+
+'#menu .currency-row{position:absolute!important;top:14px!important;right:16px!important;left:auto!important;z-index:5!important;display:flex!important;gap:8px!important}'+
+'#menu .currency{background:#171722!important;border:1px solid #ffffff33!important;border-radius:16px!important;padding:7px 10px!important}'+
+'#menu .profile-label,#menu #name,#menu #sw,#menu .gender-pick,#menu #skin-grid{position:absolute!important;left:20px!important;width:min(30vw,280px)!important;z-index:5!important}'+
+'#menu .profile-label{top:126px!important;color:#aaa!important;text-align:left!important}'+
+'#menu #name{top:150px!important;background:#191927!important;color:white!important}'+
+'#menu #sw{top:198px!important}'+
+'#menu .gender-pick{top:240px!important;display:flex!important;gap:8px!important}'+
+'#menu .profile-label:nth-of-type(2){top:294px!important}'+
+'#menu #skin-grid{top:318px!important;max-height:22vh!important;overflow:auto!important}'+
+'#menu #lname,#menu #lv{display:none!important}'+
+'#menu .home-play{position:absolute!important;right:22px!important;bottom:20px!important;width:min(34vw,300px)!important;margin:0!important;padding:16px!important;font-size:clamp(20px,3vw,30px)!important;z-index:6!important}'+
+'#menu .home-section{position:absolute!important;right:22px!important;bottom:88px!important;width:min(34vw,300px)!important;text-align:center!important;color:#aaa!important}'+
+'#menu #quick,#menu #create,#menu .row,#menu #err,#menu>.home-card>small{display:none!important}'+
+'#fr-nav{position:absolute!important;left:18px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:150px!important;max-width:22vw!important;display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:10!important}'+
+'#fr-nav button{min-height:40px!important;text-align:left!important;padding:9px 11px!important;border:1px solid #ffffff2b!important;border-radius:11px!important;background:#171725dd!important;box-shadow:none!important;font-size:12px!important}'+
+'@media(max-width:700px){#menu .home-brand{top:10px!important;left:12px!important}#menu .currency-row{top:9px!important;right:8px!important}#menu .currency{padding:5px!important;min-width:65px!important}#menu .profile-label,#menu #name,#menu #sw,#menu .gender-pick,#menu #skin-grid{left:10px!important;width:31vw!important}#menu .profile-label{top:104px!important}#menu #name{top:128px!important}#menu #sw{top:174px!important}#menu .gender-pick{top:214px!important}#menu .profile-label:nth-of-type(2){top:260px!important}#menu #skin-grid{top:284px!important;max-height:20vh!important}#fr-nav{left:8px!important;width:112px!important;max-width:25vw!important;gap:5px!important}#fr-nav button{font-size:10px!important;min-height:34px!important;padding:7px 6px!important}#menu .home-play{right:10px!important;bottom:12px!important;width:34vw!important;padding:12px!important}#menu .home-section{right:10px!important;bottom:69px!important;width:34vw!important}}'+
+'@media(max-height:430px){#menu .profile-label{top:80px!important}#menu #name{top:102px!important}#menu #sw{top:145px!important}#menu .gender-pick{top:180px!important}#menu .profile-label:nth-of-type(2){top:220px!important}#menu #skin-grid{top:242px!important;max-height:20vh!important}}';
+document.head.appendChild(css);
+
+/* Restore the BOY/GIRL controls that the earlier add-on hid. */
+try{myGender=localStorage.getItem('fr_gender')==='female'?'female':'male'}catch(e){myGender='male'}
+const row=document.querySelector('#menu .gender-pick');
+if(row){
+ row.style.display='flex';
+ const boy=document.getElementById('boy'),girl=document.getElementById('girl');
+ if(boy&&girl){
+  boy.style.display='inline-flex';girl.style.display='inline-flex';
+  boy.classList.toggle('selected',myGender==='male');girl.classList.toggle('selected',myGender==='female');
+  boy.onclick=()=>setGender('male');girl.onclick=()=>setGender('female');
+ }
+}
+function setGender(g){
+ myGender=g;
+ try{localStorage.setItem('fr_gender',g)}catch(e){}
+ document.getElementById('boy')?.classList.toggle('selected',g==='male');
+ document.getElementById('girl')?.classList.toggle('selected',g==='female');
+ if(typeof rebuildPlayer==='function')rebuildPlayer();
+}
+
+/* Turn the race course into a clean dark lobby stage while the menu is open. */
+let lobbyStage=false,oldBg=null,oldFog=null,oldVisible=[];
+function showLobbyStage(){
+ if(lobbyStage||typeof scene==='undefined'||typeof me==='undefined')return;
+ lobbyStage=true;oldBg=scene.background?scene.background.clone():null;oldFog=scene.fog?scene.fog.clone():null;oldVisible=[];
+ if(typeof plats!=='undefined')plats.forEach(p=>{if(p.m){oldVisible.push([p.m,p.m.visible]);p.m.visible=false}});
+ if(typeof obs!=='undefined')obs.forEach(o=>{if(o.m){oldVisible.push([o.m,o.m.visible]);o.m.visible=false}});
+ scene.background=new THREE.Color(0x080811);scene.fog=new THREE.Fog(0x080811,45,160);
+ me.position.set(0,0,0);me.visible=true;
+}
+function hideLobbyStage(){
+ if(!lobbyStage)return;
+ if(oldBg)scene.background=oldBg;if(oldFog)scene.fog=oldFog;
+ oldVisible.forEach(v=>v[0].visible=v[1]);lobbyStage=false;
+}
+const menu=document.getElementById('menu');
+if(menu)new MutationObserver(()=>{
+ if(!menu.classList.contains('hide'))showLobbyStage();else hideLobbyStage();
+}).observe(menu,{attributes:true,attributeFilter:['class']});
+if(menu&&!menu.classList.contains('hide'))showLobbyStage();
+})();
