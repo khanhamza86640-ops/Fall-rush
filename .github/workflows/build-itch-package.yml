@@ -1,0 +1,29 @@
+name: Build itch.io HTML5 package
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'index.html'
+      - 'upgrade.js'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'sw.js'
+      - '.github/workflows/build-itch-package.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare itch.io HTML5 upload
+        run: |
+          mkdir itch-upload
+          cp index.html upgrade.js manifest.webmanifest icon.svg sw.js itch-upload/
+          cd itch-upload
+          zip -r ../FALL-RUSH-itchio-upload.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FALL-RUSH-itchio-upload
+          path: FALL-RUSH-itchio-upload.zip
+          if-no-files-found: error
+          retention-days: 14
