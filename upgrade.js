@@ -107,7 +107,7 @@ premiumStyle.textContent=`
 #menu .currency{border:2px solid #7de5ff!important;box-shadow:0 4px 0 #101044!important}
 #menu .home-play{background:linear-gradient(100deg,#ffe044,#ff9e1c)!important;color:#29145c!important;border:3px solid white!important;box-shadow:0 7px 0 #9b5412!important}
 #fr-nav{bottom:max(9px,env(safe-area-inset-bottom))!important}
-#fr-panel{backdrop-filter:blur(8px)}
+#fr-panel{backdrop-filter:blur(8px);justify-content:flex-end!important;background:linear-gradient(90deg,#10105a08 0%,#10105a22 32%,#100b50eF 45%,#100b50f5 100%)!important}#fr-box{width:min(64vw,820px)!important;height:min(94vh,820px)!important;margin-left:auto!important;background:linear-gradient(145deg,#273bafeF,#32148ef5 55%,#5513a6f5)!important}@media(max-width:650px){#fr-panel{justify-content:center!important;background:#160b50dd!important}#fr-box{width:96vw!important;height:92vh!important;margin:0!important}}#splash{background:radial-gradient(ellipse at 50% 35%,#5deaff 0%,#3861df 36%,#26136f 72%,#140b45 100%)!important;overflow:hidden}#splash:before{content:'✦   ✧     ✦       ✧    ✦';position:absolute;inset:8% 0 auto;text-align:center;font-size:clamp(24px,6vw,54px);letter-spacing:18px;color:#fff9;animation:frSparkle 3s ease-in-out infinite alternate}#splash .splash-logo{color:#fff!important;text-shadow:0 5px 0 #ffb928,0 10px 0 #1a145b!important;filter:drop-shadow(0 10px 25px #08052c88)}#splash .load-track{background:#17124f99!important}#splash #loadfill{background:linear-gradient(90deg,#ffe65b,#ff8d32,#ff4c9a)!important}@keyframes frSparkle{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(9px)}}
 `;
 document.head.appendChild(premiumStyle);
 /* WebAudio starts on the first user gesture (mobile browsers block autoplay). */
@@ -140,6 +140,8 @@ const observer=new MutationObserver(()=>{
   else if(menu.classList.contains('hide'))stopMusic();
 });
 if(menu)observer.observe(menu,{attributes:true,attributeFilter:['class']});
+const splashNode=document.getElementById('splash');
+if(splashNode)new MutationObserver(()=>{if(splashNode.classList.contains('hide')&&menu&&!menu.classList.contains('hide'))startMusic('lobby')}).observe(splashNode,{attributes:true,attributeFilter:['class']});
 document.getElementById('mute')?.addEventListener('click',()=>{
   const mutedNow=localStorage.getItem('fr_music_muted')==='1';
   localStorage.setItem('fr_music_muted',mutedNow?'0':'1');
