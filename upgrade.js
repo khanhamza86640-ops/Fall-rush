@@ -85,7 +85,7 @@ function addPremiumSkinParts(g,id){
 }
 if(typeof makeChar==='function'&&!window.frPremiumChar){
   const baseMakeChar=makeChar;
-  makeChar=function(color,id){const g=baseMakeChar(color,id);addPremiumSkinParts(g,id||0);return g};
+  makeChar=function(color,id){const original=Number(id)||0;const maleModel=({1:0,3:2,5:4,9:8,11:10,13:12,19:18})[original]??original;const g=baseMakeChar(color,maleModel);addPremiumSkinParts(g,original);return g};
   window.frPremiumChar=true;
 }
 try{
@@ -142,6 +142,7 @@ const observer=new MutationObserver(()=>{
 if(menu)observer.observe(menu,{attributes:true,attributeFilter:['class']});
 const splashNode=document.getElementById('splash');
 if(splashNode)new MutationObserver(()=>{if(splashNode.classList.contains('hide')&&menu&&!menu.classList.contains('hide'))startMusic('lobby')}).observe(splashNode,{attributes:true,attributeFilter:['class']});
+document.addEventListener('pointerdown',()=>{if(splashNode&&splashNode.classList.contains('hide')&&menu&&!menu.classList.contains('hide'))startMusic('lobby')},{passive:true});
 document.getElementById('mute')?.addEventListener('click',()=>{
   const mutedNow=localStorage.getItem('fr_music_muted')==='1';
   localStorage.setItem('fr_music_muted',mutedNow?'0':'1');
