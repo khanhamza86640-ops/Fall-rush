@@ -196,8 +196,7 @@ function armQuick(r, ms) {
     if (r.timer !== tok || !rooms.has(r.code)) return;
     r.timer = null;
     r.deadline = 0;
-    r.level = r.level >= NLEV ? 1 : r.level + 1;
-startRace(r);
+    startRace(r);
   }, ms);
 
   r.timer = tok;
@@ -220,6 +219,7 @@ function scheduleNext(r) {
     if (r.state !== 'lobby' || connected(r).length < 2) {
       return pushRoom(r);
     }
+    r.level = r.level >= NLEV ? 1 : r.level + 1;
     startRace(r);
   }, NEXT_DELAY);
 
@@ -249,7 +249,7 @@ function startRace(r) {
     p.next = false;
   }
 
-  bcast(r, { t: 'start', level: r.level });
+  bcast(r, { t: 'start', level: r.level, startAt: r.startAt });
   pushRoom(r);
 
   r.hard = setTimeout(() => endRace(r), MAX_RACE + COUNTDOWN_MS);
