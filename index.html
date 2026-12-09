@@ -360,9 +360,11 @@ const characterLoader=THREE.GLTFLoader?new THREE.GLTFLoader():null;
 function setCharacterAnimation(root,key){
  const u=root&&root.userData;if(!u||!u.animActions)return;
  const next=u.animActions[key]||u.animActions.run||u.animActions.idle;
- if(!next||u.currentAnim===key)return;
- if(u.currentAction)u.currentAction.fadeOut(.16);
- next.reset().fadeIn(.16).play();u.currentAction=next;u.currentAnim=key;
+ if(!next)return;
+ if(u.currentAnim===key&&u.currentAction===next&&next.isRunning())return;
+ if(u.currentAction&&u.currentAction!==next)next.crossFadeFrom(u.currentAction,.18,true);
+ else next.reset();
+ next.enabled=true;next.setEffectiveTimeScale(1);next.setEffectiveWeight(1);next.play();u.currentAction=next;u.currentAnim=key;
 }
 function addSkinProps(root,skinId){
  const skin=FR_SKIN_DEFS[skinId];if(!skin||skin.prop==='none')return;
@@ -389,8 +391,8 @@ function upgradeCharacterToGLB(root,skinId=0){
   if(!root.parent)return;
   const model=cloneCharacterScene(gltf);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-  const scale=(modelKey==='fox'?1.32:1.78)/(size.y||1);
-  model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
+  const scale=1.78/(size.y||1);
+  model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;model.updateMatrixWorld(true);
   const rainbow=[];
   model.traverse(o=>{
    if(!o.isMesh)return;
@@ -406,15 +408,16 @@ function upgradeCharacterToGLB(root,skinId=0){
   root.add(model);labels.forEach(s=>root.add(s));addSkinProps(root,Number(skinId));
   root.legL=root.legR=root.armL=root.armR=root.body=root.head=new THREE.Group();
   const mixer=new THREE.AnimationMixer(model),actions={};
-  const clips=gltf.animations||[];
-  const find=(names)=>clips.find(c=>names.some(n=>c.name.toLowerCase().includes(n)));
-  const map=modelKey==='robot'?{idle:['idle'],run:['running','run','walking'],jump:['jump'],dance:['dance']}:
-    modelKey==='soldier'?{idle:['idle'],run:['run','walk'],jump:['walk'],dance:['walk']}:
-    modelKey==='xbot'?{idle:['idle'],run:['run','walk'],jump:['walk'],dance:['agree','headshake','walk']}:
-    {idle:['survey'],run:['run','walk'],jump:['run','walk'],dance:['survey','walk']};
-  Object.entries(map).forEach(([key,names])=>{const clip=find(names);if(clip){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions[key]=a}});
-  if(!actions.idle&&clips[0])actions.idle=mixer.clipAction(clips[0]);
-  if(!actions.run)actions.run=actions.idle;if(!actions.jump)actions.jump=actions.run;if(!actions.dance)actions.dance=actions.idle;
+  const clips=Array.isArray(gltf.animations)?gltf.animations:[];
+  const norm=v=>(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const findClip=words=>clips.find(c=>words.some(w=>norm(c.name).includes(w)));
+  const makeAction=clip=>{if(!clip)return null;const a=mixer.clipAction(clip);a.enabled=true;a.clampWhenFinished=false;a.setLoop(THREE.LoopRepeat,Infinity);return a};
+  const idleClip=findClip(['idle','survey','stand','breath'])||clips[0]||null;
+  const runClip=findClip(['running','run','walking','walk'])||clips[1]||clips[0]||null;
+  const jumpClip=findClip(['jump','jumping'])||runClip||idleClip;
+  const danceClip=findClip(['dance','victory','agree','headshake'])||idleClip;
+  actions.idle=makeAction(idleClip);actions.run=makeAction(runClip);actions.jump=makeAction(jumpClip);actions.dance=makeAction(danceClip);
+  Object.values(actions).filter(Boolean).forEach(a=>a.setEffectiveWeight(1));
   root.userData.isAnimatedGLB=true;root.userData.animActions=actions;root.userData.mixer=mixer;
   root.userData.currentAnim=null;root.userData.currentAction=null;root.userData.rainbowMaterials=rainbow;root.userData.skinId=Number(skinId);
   characterMixers.add(mixer);characterRoots.add(root);setCharacterAnimation(root,'idle');
@@ -615,5 +618,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=13").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=14").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
