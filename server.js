@@ -7,7 +7,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
 const MAX = 4;
-const NLEV = 8;
+const NLEV = 6;
 const COLORS = [0xff4f6d, 0xffc928, 0x3ddc97, 0x4cc9f0, 0xb072ff, 0xff8fab, 0xff9a3c];
 // 2s course preview + 3.6s client countdown = 5.6s until race clock starts.
 const COUNTDOWN_MS = 5600;
