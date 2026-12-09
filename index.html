@@ -126,7 +126,7 @@ function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value))
 loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
 let myColor=COLS[0],myName='Player',mySkinId=0,myGender='male';
-try{myName=localStorage.getItem('fr_name')||'';myGender=localStorage.getItem('fr_gender')||'male';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=19){mySkinId=sid;const skinColors={7:0x20c7c9,8:0x7c4dff,9:0x222b55};if(skinColors[sid])myColor=skinColors[sid]}}catch(e){}
+try{myName=localStorage.getItem('fr_name')||'';myGender=localStorage.getItem('fr_gender')||'male';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=31){mySkinId=sid;const skinColors={7:0x20c7c9,8:0x7c4dff,9:0x222b55};if(skinColors[sid])myColor=skinColors[sid]}}catch(e){}
 $('name').value=myName;
 function chooseGender(g){myGender=g;try{localStorage.setItem('fr_gender',g)}catch(e){}$('boy').classList.toggle('selected',g==='male');$('girl').classList.toggle('selected',g==='female');rebuildPlayer();drawSkins()}
 $('boy').onclick=()=>chooseGender('male');$('girl').onclick=()=>chooseGender('female');
@@ -387,7 +387,7 @@ let d=r.r-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;
 const hs=Math.hypot(r.vx,r.vz);r.ph+=hs*dt*1.5;const sw=r.gr?Math.sin(r.ph)*.9*Math.min(1,hs/6):0;
 g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw;
 if(!r.gr){g.armL.rotation.z=1.2;g.armR.rotation.z=-1.2}else g.armL.rotation.z=g.armR.rotation.z=0;
-g.body.rotation.x=r.st?g.body.rotation.x+dt*14:0}}
+g.body.rotation.x=r.st?Math.sin(performance.now()*.018)*.18:0}}
 function sendState(){if(!online||!ws||ws.readyState!==1||(state!=='race'&&state!=='count'&&state!=='done'))return;const n=performance.now();if(n-lastSend<50)return;lastSend=n;const q=v=>Math.round(v*100)/100;
 ws.send(JSON.stringify({t:'s',x:q(P.x),y:q(P.y),z:q(P.z),r:q(me.rotation.y),vx:q(V.x),vz:q(V.z),g:grounded?1:0,st:stun>0?1:0}))}
 $('quick').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'quick',level,...p}))};
@@ -434,10 +434,10 @@ me.position.copy(P);const hs=Math.hypot(V.x,V.z);if(window.frOnStep)window.frOnS
 if(hs>1&&stun<=0){let d=Math.atan2(V.x,V.z)-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,14*dt)}
 phase+=hs*dt*2.1;const moving=grounded&&hs>1;const sw=moving?Math.sin(phase)*.72*Math.min(1,hs/5):0;
 me.legL.rotation.x=sw;me.legR.rotation.x=-sw;me.armL.rotation.x=-sw*.85-.12;me.armR.rotation.x=sw*.85-.12;
-me.position.y=P.y+(moving?Math.abs(Math.sin(phase*2))*.075:0);me.body.rotation.z=moving?Math.sin(phase)*.055:0;me.head.rotation.z=moving?-Math.sin(phase)*.035:0;
+me.position.y=P.y+(moving?Math.sin(phase*2)*.028:0);me.body.rotation.z=moving?Math.sin(phase)*.018:0;me.head.rotation.z=moving?-Math.sin(phase)*.012:0;
 if(me.legL.userData.lower)me.legL.userData.lower.rotation.x=-Math.max(0,sw)*.35;if(me.legR.userData.lower)me.legR.userData.lower.rotation.x=Math.max(0,sw)*.35;
 if(state==='done'&&window.frVictoryPose){me.armL.rotation.z=-1.35+Math.sin(t*8)*.22;me.armR.rotation.z=1.35-Math.sin(t*8)*.22;if(window.frVictoryPose==='spin')me.rotation.y+=dt*5;else if(window.frVictoryPose==='star')me.rotation.y+=dt*2.2}else if(state==='done'&&window.frVictoryPose){me.armL.rotation.z=-1.35+Math.sin(t*8)*.22;me.armR.rotation.z=1.35-Math.sin(t*8)*.22;if(window.frVictoryPose==='spin')me.rotation.y+=dt*5;else if(window.frVictoryPose==='star')me.rotation.y+=dt*2.2}else if(!grounded){me.armL.rotation.z=me.armR.rotation.z=-1.2;me.armL.rotation.z*=-1}else{me.armL.rotation.z=me.armR.rotation.z=0}
-me.body.rotation.x=stun>0?me.body.rotation.x+dt*14:0;
+me.body.rotation.x=stun>0?Math.sin(t*18)*.18:0;
 if(state==='done'){yaw+=dt*.5}
 }
 }
@@ -445,5 +445,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=10").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
