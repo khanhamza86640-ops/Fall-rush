@@ -118,6 +118,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 <button class="btn" id="start">Start match</button><button class="btn sec sm" id="copy">Copy invite link</button><button class="btn sm" id="leave" style="background:#7a7a9a;box-shadow:0 6px 0 #55557a">Leave</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')}</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m.textContent='3D engine failed to load. Check internet and reload.';const p=document.getElementById('loadpct');if(p)p.textContent='ERROR';throw new Error('THREE failed to load')}
 const $=id=>document.getElementById(id);
@@ -319,8 +320,49 @@ function makeChar(color,skinId=mySkinId){
  }
  return g
 }
-let me=makeChar(myColor,mySkinId);scene.add(me);
-function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();scene.remove(me);me=makeChar(myColor,mySkinId);me.position.copy(p);me.rotation.y=r;scene.add(me)}
+const characterMixers=new Set();
+const characterModelURL='https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
+const characterPalette=[0xff405f,0xffbd32,0x16c9ff,0x202638,0x9b55ff,0x20c878];
+const characterLoader=THREE.GLTFLoader?new THREE.GLTFLoader():null;
+function setCharacterAnimation(root,key){
+ const u=root&&root.userData;if(!u||!u.animActions)return;
+ const next=u.animActions[key]||u.animActions.idle;if(!next||u.currentAnim===key)return;
+ if(u.currentAction)u.currentAction.fadeOut(.16);
+ next.reset().fadeIn(.16).play();u.currentAction=next;u.currentAnim=key;
+}
+function upgradeCharacterToGLB(root,skinId=0){
+ if(!characterLoader)return;
+ characterLoader.load(characterModelURL,gltf=>{
+  if(!root.parent)return;
+  const model=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  const scale=1.78/(size.y||1);model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
+  const tint=characterPalette[((Number(skinId)||0)%characterPalette.length+characterPalette.length)%characterPalette.length];
+  model.traverse(o=>{
+   if(!o.isMesh)return;
+   const recolor=m=>{const c=m.clone();const n=(c.name||o.name||'').toLowerCase();
+    if(c.color&&!/eye|glass|teeth|lens|screen/.test(n))c.color.setHex(tint);
+    if(c.emissive&&skinId%6===2)c.emissive.setHex(0x063c68);
+    c.needsUpdate=true;return c};
+   o.material=Array.isArray(o.material)?o.material.map(recolor):recolor(o.material);
+   o.castShadow=true;o.receiveShadow=true;
+  });
+  while(root.children.length)root.remove(root.children[0]);
+  root.add(model);
+  // Keep legacy animation hooks safe while the GLB's own skeleton drives the visible body.
+  root.legL=root.legR=root.armL=root.armR=root.body=root.head=new THREE.Group();
+  const mixer=new THREE.AnimationMixer(model),actions={};
+  const findClip=names=>gltf.animations.find(a=>names.includes(a.name.toLowerCase()));
+  const clips={idle:['idle'],run:['running','run'],jump:['jump'],dance:['dance']};
+  Object.entries(clips).forEach(([key,names])=>{const clip=findClip(names);if(clip){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions[key]=a}});
+  if(!actions.idle&&gltf.animations[0])actions.idle=mixer.clipAction(gltf.animations[0]);
+  root.userData.isAnimatedGLB=true;root.userData.animActions=actions;root.userData.mixer=mixer;
+  root.userData.currentAnim=null;root.userData.currentAction=null;
+  characterMixers.add(mixer);setCharacterAnimation(root,'idle');
+ },undefined,error=>console.warn('FALL RUSH character model could not load; using built-in fallback.',error));
+}
+let me=makeChar(myColor,mySkinId);scene.add(me);upgradeCharacterToGLB(me,mySkinId);
+function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();if(me.userData.mixer)characterMixers.delete(me.userData.mixer);scene.remove(me);me=makeChar(myColor,mySkinId);me.position.copy(p);me.rotation.y=r;scene.add(me);upgradeCharacterToGLB(me,mySkinId)}
 /* ---------- state ---------- */
 const P=new THREE.Vector3(),V=new THREE.Vector3();
 let state='menu',t=0,raceT=0,yaw=0,pitch=.42,cp=0,standing=null,grounded=false,coyote=0,jbuf=0,stun=0,phase=0,wasAir=false,ot=0,runId=0;
@@ -383,7 +425,7 @@ function net(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 function prof(){myName=$('name').value.trim()||'Player';try{localStorage.setItem('fr_name',myName);localStorage.setItem('fr_col',myColor);localStorage.setItem('fr_skin',String(mySkinId));localStorage.setItem('fr_gender',myGender)}catch(e){}return{name:myName,color:myColor}}
 function label(n){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='900 34px sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#2b1b5a';x.strokeText(n,128,44);x.fillStyle='#fff';x.fillText(n,128,44);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(3,.75,1);s.position.y=2.5;s.renderOrder=9;return s}
-function addRemote(p){const g=makeChar(p.color);g.add(label(p.name));g.visible=false;scene.add(g);remotes.set(p.id,{g,tx:0,ty:0,tz:0,r:0,vx:0,vz:0,gr:1,st:0,ph:0,t:0,init:false})}
+function addRemote(p){const g=makeChar(p.color);g.add(label(p.name));g.visible=false;scene.add(g);upgradeCharacterToGLB(g,Math.max(0,COLS.indexOf(p.color)));remotes.set(p.id,{g,tx:0,ty:0,tz:0,r:0,vx:0,vz:0,gr:1,st:0,ph:0,t:0,init:false})}
 function syncRemotes(){const ids=new Set(room.players.filter(p=>p.on).map(p=>p.id));for(const [id,r] of remotes)if(!ids.has(id)){scene.remove(r.g);remotes.delete(id)}
 for(const p of room.players)if(p.on&&p.id!==myId&&!remotes.has(p.id))addRemote(p);
 const i=room.players.findIndex(p=>p.id===myId);sx=Math.max(-5,Math.min(5,(i-(room.players.length-1)/2)*1.1))}
@@ -440,10 +482,12 @@ default:console.warn('Unknown server message',m)}}
 function updRemotes(dt){for(const r of remotes.values()){if(!r.init)continue;const g=r.g,age=Math.min(.12,(performance.now()-r.t)/1000),ex=r.tx+r.vx*age,ez=r.tz+r.vz*age,k=Math.min(1,dt*14);
 if(Math.hypot(ex-g.position.x,ez-g.position.z)>8||Math.abs(r.ty-g.position.y)>8)g.position.set(ex,r.ty,ez);else{g.position.x+=(ex-g.position.x)*k;g.position.z+=(ez-g.position.z)*k;g.position.y+=(r.ty-g.position.y)*k}
 let d=r.r-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;
-const hs=Math.hypot(r.vx,r.vz);r.ph+=hs*dt*1.5;const sw=r.gr?Math.sin(r.ph)*.9*Math.min(1,hs/6):0;
+const hs=Math.hypot(r.vx,r.vz);r.ph+=hs*dt*1.5;
+if(g.userData.isAnimatedGLB)setCharacterAnimation(g,!r.gr?'jump':hs>1.2?'run':'idle');
+else{const sw=r.gr?Math.sin(r.ph)*.9*Math.min(1,hs/6):0;
 g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw;
 if(!r.gr){g.armL.rotation.z=1.2;g.armR.rotation.z=-1.2}else g.armL.rotation.z=g.armR.rotation.z=0;
-g.body.rotation.x=r.st?Math.sin(performance.now()*.018)*.18:0}}
+g.body.rotation.x=r.st?Math.sin(performance.now()*.018)*.18:0}}}
 function sendState(){if(!online||!ws||ws.readyState!==1||(state!=='race'&&state!=='count'&&state!=='done'))return;const n=performance.now();if(n-lastSend<50)return;lastSend=n;const q=v=>Math.round(v*100)/100;
 ws.send(JSON.stringify({t:'s',x:q(P.x),y:q(P.y),z:q(P.z),r:q(me.rotation.y),vx:q(V.x),vz:q(V.z),g:grounded?1:0,st:stun>0?1:0}))}
 $('quick').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'quick',level,...p}))};
@@ -457,7 +501,7 @@ $('copy').onclick=()=>{const u=location.origin+location.pathname+'?room='+room.c
 if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy invite link',1500)},()=>{});else if(navigator.share)navigator.share({url:u}).catch(()=>{})};
 /* ---------- loop ---------- */
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const fd=Math.min(.1,Math.max(0,(now-last)/1000));last=now;const n=Math.ceil(fd*120-1e-6);for(let k=0;k<n;k++)sim(fd/n);updRemotes(fd);sendState();if(window.frUpdateParticles)window.frUpdateParticles(fd);render()}
+function frame(now){requestAnimationFrame(frame);const fd=Math.min(.1,Math.max(0,(now-last)/1000));last=now;const n=Math.ceil(fd*120-1e-6);for(let k=0;k<n;k++)sim(fd/n);updRemotes(fd);for(const mixer of characterMixers)mixer.update(fd);sendState();if(window.frUpdateParticles)window.frUpdateParticles(fd);render()}
 function sim(dt){t+=dt;ot+=dt;
 for(const p of plats){p.prev.copy(p.m.position);p.upd&&p.upd(p,ot);p.dl.subVectors(p.m.position,p.prev)}
 for(const o of obs)o.upd&&o.upd(o,ot);
@@ -488,10 +532,12 @@ if(P.z<FIN)finish()}
 if(P.y<-12&&state!=='done'){respawn();toast('Splat! Back to checkpoint')}
 me.position.copy(P);const hs=Math.hypot(V.x,V.z);if(window.frOnStep)window.frOnStep(P,grounded,hs,ot);
 if(hs>1&&stun<=0){let d=Math.atan2(V.x,V.z)-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,14*dt)}
-phase+=hs*dt*2.1;const moving=grounded&&hs>1;const sw=moving?Math.sin(phase)*.72*Math.min(1,hs/5):0;
+phase+=hs*dt*2.1;const moving=grounded&&hs>1;
+if(me.userData.isAnimatedGLB)setCharacterAnimation(me,state==='done'?'dance':!grounded?'jump':moving?'run':'idle');
+else{const sw=moving?Math.sin(phase)*.72*Math.min(1,hs/5):0;
 me.legL.rotation.x=sw;me.legR.rotation.x=-sw;me.armL.rotation.x=-sw*.85-.12;me.armR.rotation.x=sw*.85-.12;
 me.position.y=P.y+(moving?Math.sin(phase*2)*.028:0);me.body.rotation.z=moving?Math.sin(phase)*.018:0;me.head.rotation.z=moving?-Math.sin(phase)*.012:0;
-if(me.legL.userData.lower)me.legL.userData.lower.rotation.x=-Math.max(0,sw)*.35;if(me.legR.userData.lower)me.legR.userData.lower.rotation.x=Math.max(0,sw)*.35;
+if(me.legL.userData.lower)me.legL.userData.lower.rotation.x=-Math.max(0,sw)*.35;if(me.legR.userData.lower)me.legR.userData.lower.rotation.x=Math.max(0,sw)*.35}
 if(state==='done'&&window.frVictoryPose){me.armL.rotation.z=-1.35+Math.sin(t*8)*.22;me.armR.rotation.z=1.35-Math.sin(t*8)*.22;if(window.frVictoryPose==='spin')me.rotation.y+=dt*5;else if(window.frVictoryPose==='star')me.rotation.y+=dt*2.2}else if(state==='done'&&window.frVictoryPose){me.armL.rotation.z=-1.35+Math.sin(t*8)*.22;me.armR.rotation.z=1.35-Math.sin(t*8)*.22;if(window.frVictoryPose==='spin')me.rotation.y+=dt*5;else if(window.frVictoryPose==='star')me.rotation.y+=dt*2.2}else if(!grounded){me.armL.rotation.z=me.armR.rotation.z=-1.2;me.armL.rotation.z*=-1}else{me.armL.rotation.z=me.armR.rotation.z=0}
 me.body.rotation.x=stun>0?Math.sin(t*18)*.18:0;
 if(state==='done'){yaw+=dt*.5}
