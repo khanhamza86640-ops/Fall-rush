@@ -168,16 +168,16 @@ spin:(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,24,1,d,0xff8fab);for(let i=0;i<n;i++
 wall(0,.75,z,7,.55,.4,s>0?0xff4f6d:0xffc928,(o,t)=>o.m.rotation.y=t*1.7*sp*s,true)}Z-=d},
 swing:(n,sp)=>{const d=n*9+4;plat(0,0,Z-d/2,12,1,d,0xb072ff);for(let i=0;i<n;i++)wall(0,1.6,Z-5-i*9,1.2,1,.6,COLS[(i+4)%7],(o,t)=>{const a=Math.sin(t*1.8*sp+i*1.7);o.m.position.x=a*5;o.m.position.y=2.4-Math.cos(a)*1.3});Z-=d}
 
-SEG.hammer=(n,sp)=>{const d=n*13+8;plat(0,0,Z-d/2,18,1,d,0x52d9ff);for(let i=0;i<n;i++){const z=Z-8-i*13;wall(0,2.2,z,6.5,.48,.7,0xffc928,(o,t)=>o.m.rotation.y=t*sp*1.6,true);wall(0,1.2,z-4,1.1,1.2,.7,0xff4f9a,(o,t)=>o.m.position.x=Math.sin(t*1.3+i)*4,true)}Z-=d},
-SEG.pushwall=(n,sp)=>{const d=n*12+5;plat(0,0,Z-d/2,16,1,d,0x48d7bc);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*12,5.5,1.5,.65,0x7c55ff,(o,t)=>o.m.position.x=Math.sin(t*sp+i*1.8)*5,true);Z-=d},
-SEG.hex=(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexTouch=0;p.upd=q=>{if(q.gone)return;if(Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){if(!q.hexTouch)q.hexTouch=ot||.001;if(ot-q.hexTouch>1){q.gone=true;q.m.visible=false}}}}Z-=d},
-SEG.snow=(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,13,1,d,0x8deaff);for(let i=0;i<n;i++){const z=Z-8-i*12,m=new THREE.Mesh(new THREE.SphereGeometry(1.65,18,14),mat(0xf5fdff));m.position.set(i%2?3:-3,1.65,z);world.add(m);obs.push({m,hx:1.65,hy:1.65,hz:1.65,knock:12,upd:(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*3.5;o.m.position.z=z+Math.sin(t*sp*.7+i)*2}})}Z-=d},
-SEG.tramp=n=>{const d=n*9+5;plat(0,0,Z-d/2,12,1,d,0x5adfff);for(let i=0;i<n;i++){const p=plat(i%2?2:-2,0,Z-6-i*9,4,1,4,0xff4fd8);p.boost=true}Z-=d},
-SEG.laser=(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,14,1,d,0x20204f);for(let i=0;i<n;i++)wall(0,1.1,Z-7-i*11,6,.18,.22,0xff285f,(o,t)=>o.m.rotation.z=Math.sin(t*sp+i)*.9,true);Z-=d},
-SEG.pendulum=(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,13,1,d,0x3c8b47);for(let i=0;i<n;i++)wall(0,2.4,Z-7-i*11,1.1,1.1,1.1,0xff9b28,(o,t)=>{const a=Math.sin(t*sp+i*1.8);o.m.position.x=a*4.5;o.m.position.y=2.4+Math.abs(a)*.6},true);Z-=d},
-SEG.fire=(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,14,1,d,0xff7a28);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*10,1.1,1.1,1.1,0xff3b20,(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*4;o.m.position.y=1.7+Math.sin(t*3+i)*.8},true);Z-=d},
-SEG.boost=n=>{const d=n*8+5;plat(0,0,Z-d/2,12,1,d,0xffc928);for(let i=0;i<n;i++){const p=plat(0,.05,Z-5-i*8,5,.3,3,0x40ffb5);p.boost=true}Z-=d},
-SEG.bounce=(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,15,1,d,0x8c65ff);for(let i=0;i<n;i++)wall(0,1.8,Z-7-i*10,1.35,1.35,1.35,0xff5ba8,(o,t)=>o.m.position.x=Math.sin(t*sp+i*2)*4,true);Z-=d}
+,hammer:(n,sp)=>{const d=n*13+8;plat(0,0,Z-d/2,18,1,d,0x52d9ff);for(let i=0;i<n;i++){const z=Z-8-i*13;wall(0,2.2,z,6.5,.48,.7,0xffc928,(o,t)=>o.m.rotation.y=t*sp*1.6,true);wall(0,1.2,z-4,1.1,1.2,.7,0xff4f9a,(o,t)=>o.m.position.x=Math.sin(t*1.3+i)*4,true)}Z-=d},
+pushwall:(n,sp)=>{const d=n*12+5;plat(0,0,Z-d/2,16,1,d,0x48d7bc);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*12,5.5,1.5,.65,0x7c55ff,(o,t)=>o.m.position.x=Math.sin(t*sp+i*1.8)*5,true);Z-=d},
+hex:(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexTouch=0;p.upd=q=>{if(q.gone)return;if(Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){if(!q.hexTouch)q.hexTouch=ot||.001;if(ot-q.hexTouch>1){q.gone=true;q.m.visible=false}}}}Z-=d},
+snow:(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,13,1,d,0x8deaff);for(let i=0;i<n;i++){const z=Z-8-i*12,m=new THREE.Mesh(new THREE.SphereGeometry(1.65,18,14),mat(0xf5fdff));m.position.set(i%2?3:-3,1.65,z);world.add(m);obs.push({m,hx:1.65,hy:1.65,hz:1.65,knock:12,upd:(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*3.5;o.m.position.z=z+Math.sin(t*sp*.7+i)*2}})}Z-=d},
+tramp:n=>{const d=n*9+5;plat(0,0,Z-d/2,12,1,d,0x5adfff);for(let i=0;i<n;i++){const p=plat(i%2?2:-2,0,Z-6-i*9,4,1,4,0xff4fd8);p.boost=true}Z-=d},
+laser:(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,14,1,d,0x20204f);for(let i=0;i<n;i++)wall(0,1.1,Z-7-i*11,6,.18,.22,0xff285f,(o,t)=>o.m.rotation.z=Math.sin(t*sp+i)*.9,true);Z-=d},
+pendulum:(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,13,1,d,0x3c8b47);for(let i=0;i<n;i++)wall(0,2.4,Z-7-i*11,1.1,1.1,1.1,0xff9b28,(o,t)=>{const a=Math.sin(t*sp+i*1.8);o.m.position.x=a*4.5;o.m.position.y=2.4+Math.abs(a)*.6},true);Z-=d},
+fire:(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,14,1,d,0xff7a28);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*10,1.1,1.1,1.1,0xff3b20,(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*4;o.m.position.y=1.7+Math.sin(t*3+i)*.8},true);Z-=d},
+boost:n=>{const d=n*8+5;plat(0,0,Z-d/2,12,1,d,0xffc928);for(let i=0;i<n;i++){const p=plat(0,.05,Z-5-i*8,5,.3,3,0x40ffb5);p.boost=true}Z-=d},
+bounce:(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,15,1,d,0x8c65ff);for(let i=0;i<n;i++)wall(0,1.8,Z-7-i*10,1.35,1.35,1.35,0xff5ba8,(o,t)=>o.m.position.x=Math.sin(t*sp+i*2)*4,true);Z-=d}
 
 };
 const LV=[
