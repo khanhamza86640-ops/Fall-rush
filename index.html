@@ -151,7 +151,7 @@ function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerH
 loadTo(58,'Building the race world...');
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 /* ---------- course builder (8 levels, each with its own layout) ---------- */
-const plats=[],obs=[];let ci=0,world=null,CPS=[{x:0,z:0}],FIN=-200,Z=0;
+const plats=[],obs=[];let ci=0,hexTileId=0,world=null,CPS=[{x:0,z:0}],FIN=-200,Z=0;
 function plat(x,top,z,w,h,d,c,upd){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c??COLS[ci++%COLS.length]));m.position.set(x,top-h/2,z);world.add(m);
 const p={m,w,h,d,upd,base:m.position.clone(),prev:m.position.clone(),dl:new THREE.Vector3()};plats.push(p);return p}
 function wall(x,y,z,hx,hy,hz,c,upd,spin){const m=new THREE.Mesh(new THREE.BoxGeometry(hx*2,hy*2,hz*2),mat(c));m.position.set(x,y,z);world.add(m);obs.push({m,hx,hy,hz,upd,base:m.position.clone(),knock:spin?13:10})}
@@ -170,7 +170,7 @@ swing:(n,sp)=>{const d=n*9+4;plat(0,0,Z-d/2,12,1,d,0xb072ff);for(let i=0;i<n;i++
 
 ,hammer:(n,sp)=>{const d=n*13+8;plat(0,0,Z-d/2,18,1,d,0x52d9ff);for(let i=0;i<n;i++){const z=Z-8-i*13;wall(0,2.2,z,6.5,.48,.7,0xffc928,(o,t)=>o.m.rotation.y=t*sp*1.6,true);wall(0,1.2,z-4,1.1,1.2,.7,0xff4f9a,(o,t)=>o.m.position.x=Math.sin(t*1.3+i)*4,true)}Z-=d},
 pushwall:(n,sp)=>{const d=n*12+5;plat(0,0,Z-d/2,16,1,d,0x48d7bc);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*12,5.5,1.5,.65,0x7c55ff,(o,t)=>o.m.position.x=Math.sin(t*sp+i*1.8)*5,true);Z-=d},
-hex:(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexTouch=0;p.upd=q=>{if(q.gone)return;if(Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){if(!q.hexTouch)q.hexTouch=ot||.001;if(ot-q.hexTouch>1){q.gone=true;q.m.visible=false}}}}Z-=d},
+hex:(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexId=hexTileId++;p.hexSent=false;p.goneAt=0;p.upd=q=>{if(q.gone)return;if(q.goneAt&&Date.now()>=q.goneAt){q.gone=true;q.m.visible=false;return}if(!q.hexSent&&Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){q.hexSent=true;if(online)net({t:'hx',tile:q.hexId});else q.goneAt=Date.now()+1000}}}Z-=d},
 snow:(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,13,1,d,0x8deaff);for(let i=0;i<n;i++){const z=Z-8-i*12,m=new THREE.Mesh(new THREE.SphereGeometry(1.65,18,14),mat(0xf5fdff));m.position.set(i%2?3:-3,1.65,z);world.add(m);obs.push({m,hx:1.65,hy:1.65,hz:1.65,knock:12,upd:(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*3.5;o.m.position.z=z+Math.sin(t*sp*.7+i)*2}})}Z-=d},
 tramp:n=>{const d=n*9+5;plat(0,0,Z-d/2,12,1,d,0x5adfff);for(let i=0;i<n;i++){const p=plat(i%2?2:-2,0,Z-6-i*9,4,1,4,0xff4fd8);p.boost=true}Z-=d},
 laser:(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,14,1,d,0x20204f);for(let i=0;i<n;i++)wall(0,1.1,Z-7-i*11,6,.18,.22,0xff285f,(o,t)=>o.m.rotation.z=Math.sin(t*sp+i)*.9,true);Z-=d},
@@ -192,7 +192,7 @@ let level=1,unlocked=1;try{unlocked=Math.max(1,Math.min(LV.length,+localStorage.
 function saveUnlocked(){try{localStorage.setItem('fr_unlocked',unlocked)}catch(e){}}
 function build(n){
 if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
-world=new THREE.Group();scene.add(world);plats.length=0;obs.length=0;ci=n;
+world=new THREE.Group();scene.add(world);plats.length=0;obs.length=0;ci=n;hexTileId=0;
 const L=LV[n-1];scene.background.set(L.sky);scene.fog.color.set(L.sky);$('lvl').textContent='LEVEL '+n+' · '+L.n.toUpperCase();
 CPS=[{x:0,z:0}];plat(0,0,0,16,1,20,0x3ddc97);Z=-10;
 for(const s of L.s)SEG[s[0]](...s.slice(1));
@@ -537,6 +537,7 @@ case 'room':clearTimeout(reqTimer);room=m;syncRemotes();deadline=m.startIn==null
 if(state==='done')updNext();
 if(state==='menu'){if(m.level!==level)setLevel(m.level);$('menu').classList.add('hide');$('end').classList.add('hide');$('lobby').classList.remove('hide');drawLobby()}break;
 case 's':{const r=remotes.get(m.id);if(!r)break;r.tx=m.x;r.ty=m.y;r.tz=m.z;r.r=m.r;r.vx=m.vx;r.vz=m.vz;r.gr=m.g;r.st=m.st;r.t=performance.now();if(!r.init){r.init=true;r.g.visible=true;r.g.position.set(m.x,m.y,m.z)}break}
+case 'hx':{const p=plats.find(q=>q.hexId===m.tile);if(p){p.hexSent=true;p.goneAt=m.dropAt||Date.now()+1000}break}
 case 'start':for(const r of remotes.values()){r.init=false;r.g.visible=false}if(m.startAt)ot=m.startAt/1000;setLevel(m.level);startRace();break;
 case 'fin':{const who=m.id===myId?'You':(room&&room.players.find(p=>p.id===m.id)||{name:'Player'}).name;toast(who+' finished #'+m.pos+(m.cap?' · race ends in '+m.cap+'s':''));break}
 case 'results':showResults(m.ranking);break;
