@@ -608,7 +608,7 @@ function setLocalBots(on){
 }
 function updateLocalBots(dt){
  if(!localBotMode||!localBots.length||state==='menu')return;
- for(let i=0;i<localBots.length;i++){const g=localBots[i],speed=3.15+i*.32,phase=raceT*2.2+i*2.1;const z=Math.min(FIN+2,(CPS[0].z-3)+raceT*speed);g.position.z=z;g.position.x=(i-1)*1.2+Math.sin(raceT*1.7+i)*.28;const jump=Math.max(0,Math.sin(phase))*0.8;g.position.y=1+jump;g.rotation.y=Math.sin(raceT*1.4+i)*.18;const sw=Math.sin(phase)*.7;g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw}
+ for(let i=0;i<localBots.length;i++){const g=localBots[i],speed=3.15+i*.32,phase=raceT*2.2+i*2.1;const z=Math.max(FIN-2,(CPS[0].z-3)-raceT*speed);g.position.z=z;g.position.x=(i-1)*1.2+Math.sin(raceT*1.7+i)*.28;const jump=Math.max(0,Math.sin(phase))*0.8;g.position.y=1+jump;g.rotation.y=Math.sin(raceT*1.4+i)*.18;const sw=Math.sin(phase)*.7;g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw}
 }
 $('quick').onclick=()=>{
  requestLandscape();snd(1,.01);const p=prof();setErr('Finding racers… AI racers join in 3 seconds if nobody is available.');
