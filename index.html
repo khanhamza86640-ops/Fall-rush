@@ -275,11 +275,17 @@ if(level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}
 $('big').textContent='FINISH!';toast('Level '+level+' complete · '+raceT.toFixed(2)+'s');
 const id=++runId;setTimeout(()=>{if(state!=='done'||online||id!==runId)return;$('big').textContent='';
 if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You beat all '+LV.length+' levels!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
-async function requestLandscape(){const el=document.documentElement;try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Orientation lock before fullscreen unavailable:',e)}try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable:',e)}try{if(screen.orientation&&screen.orientation.type&&!screen.orientation.type.startsWith('landscape')&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}}
+async function requestLandscape(){const el=document.documentElement;try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable; installed app mode may be required for orientation lock:',e)}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}return !!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'))}
+/* Re-assert landscape after fullscreen, app resume, and every return to a menu. */
+let frOrientationBusy=false;async function keepLandscape(){if(frOrientationBusy)return;frOrientationBusy=true;try{await requestLandscape()}finally{frOrientationBusy=false}}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)keepLandscape()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepLandscape()});
+window.addEventListener('pageshow',()=>keepLandscape());
+window.addEventListener('orientationchange',()=>{if(!screen.orientation?.type?.startsWith('landscape'))keepLandscape()});
 $('splash').addEventListener('pointerdown',()=>requestLandscape(),{once:true}); 
 $('play').onclick=async()=>{await requestLandscape();prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
-$('again').onclick=()=>{setLevel(1);startRace()};
-$('tomenu').onclick=()=>{if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
+$('again').onclick=async()=>{await requestLandscape();setLevel(1);startRace()};
+$('tomenu').onclick=async()=>{await requestLandscape();if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){jbuf=.2;e.preventDefault()}});addEventListener('keyup',e=>keys[e.code]=0);
 $('jump').addEventListener('pointerdown',e=>{jbuf=.2;e.preventDefault()});$('jump').addEventListener('contextmenu',e=>e.preventDefault());
