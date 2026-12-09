@@ -27,7 +27,7 @@ input{width:100%;box-sizing:border-box;padding:11px;border-radius:14px;border:3p
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a3185a}
 .btn[disabled]{background:#9aa;box-shadow:0 6px 0 #678;opacity:.7}
 small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
-#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;text-align:center;color:#fff;font-weight:900;text-shadow:0 3px 0 #0006;pointer-events:none;z-index:2}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;text-align:center;color:#fff;font-weight:900;text-shadow:0 3px 0 #0006;pointer-events:none;z-index:8;padding:3px 12px;box-sizing:border-box}#hud #lvl{display:block;margin:0 auto 4px;max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud #time{display:block;line-height:1.05}#hud #bar{margin:4px auto}#hud #toast{margin-top:2px}
 #lvl{font-size:18px;letter-spacing:2px;color:var(--yel);text-shadow:0 3px 0 #0006,0 0 0 #0006}
 #time{font-size:30px}#bar{width:min(70vw,320px);height:12px;margin:6px auto;background:#0004;border-radius:8px;overflow:hidden}
 #fill{height:100%;width:0;background:var(--yel)}
@@ -497,7 +497,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepLandsc
 window.addEventListener('pageshow',()=>keepLandscape());
 window.addEventListener('orientationchange',()=>{if(!screen.orientation?.type?.startsWith('landscape'))keepLandscape()});
 $('splash').addEventListener('pointerdown',()=>{requestLandscape();startLoadingMusic()},{once:true});document.addEventListener('pointerdown',()=>{if(!$('splash').classList.contains('hide'))startLoadingMusic()},{once:true}); 
-$('play').onclick=()=>{requestLandscape();prof();snd(1,.01);localBotMode=false;setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
+$('play').onclick=()=>{requestLandscape();clearTimeout(quickFallbackTimer);clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;if(ws&&ws.readyState===1&&online){try{ws.send(JSON.stringify({t:'leave'}))}catch(e){}}online=false;room=null;setLocalBots(false);prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
 $('again').onclick=async()=>{await requestLandscape();setLevel(1);startRace()};
 $('tomenu').onclick=async()=>{await requestLandscape();if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
@@ -640,6 +640,8 @@ const run=state==='race';
 if(state!=='menu'){
 if(run){raceT+=dt;$('time').textContent=raceT.toFixed(2);$('fill').style.width=Math.max(0,Math.min(100,P.z/FIN*100))+'%'}
 let ix=inp.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=inp.y+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+/* Auto-run forward during races; the joystick remains available for steering. */
+if(run)iy=Math.max(.78,iy);
 if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;
 const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}if(!run){ix=iy=0}
 const s=Math.sin(yaw),c=Math.cos(yaw),wx=-s*iy+c*ix,wz=-c*iy-s*ix;
