@@ -611,16 +611,17 @@ function updateLocalBots(dt){
  for(let i=0;i<localBots.length;i++){const g=localBots[i],speed=3.15+i*.32,phase=raceT*2.2+i*2.1;const z=Math.max(FIN-2,(CPS[0].z-3)-raceT*speed);g.position.z=z;g.position.x=(i-1)*1.2+Math.sin(raceT*1.7+i)*.28;const jump=Math.max(0,Math.sin(phase))*0.8;g.position.y=1+jump;g.rotation.y=Math.sin(raceT*1.4+i)*.18;const sw=Math.sin(phase)*.7;g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw}
 }
 $('quick').onclick=()=>{
- requestLandscape();snd(1,.01);const p=prof();setErr('Finding racers… AI racers join in 3 seconds if nobody is available.');
+ requestLandscape();snd(1,.01);const p=prof();setErr('Finding racers… If nobody joins, practice bots start in 10 seconds.');
  clearTimeout(quickFallbackTimer);
  quickFallbackTimer=setTimeout(()=>{
   if(state!=='menu')return;
-  clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;online=false;room=null;
-  if(ws){const old=ws;ws=null;try{old.close()}catch(e){}}
-  setErr('No racers found — AI racers joining!');
+  clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;
+  if(ws){const old=ws;ws=null;try{if(old.readyState===1)old.send(JSON.stringify({t:'leave'}));old.close()}catch(e){}}
+  online=false;room=null;deadline=0;myId=null;
+  setErr('No racers found — practice bots joining!');
   setLocalBots(true);setLevel(Math.min(level,unlocked));startRace();
- },3000);
- connect(()=>{if(state!=='menu')return;clearTimeout(quickFallbackTimer);setErr('');request({t:'quick',level,...p})});
+ },10000);
+ connect(()=>{if(state!=='menu')return;setErr('Finding racers…');request({t:'quick',level,...p})});
 };
 $('create').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'create',level,...p}))};
 $('join').onclick=()=>{requestLandscape();snd(1,.01);const c=$('code').value.replace(/\D/g,'');if(c.length!==6)return setErr('Enter the 6-digit room code');const p=prof();connect(()=>request({t:'join',code:c,...p}))};
@@ -640,8 +641,7 @@ const run=state==='race';
 if(state!=='menu'){
 if(run){raceT+=dt;$('time').textContent=raceT.toFixed(2);$('fill').style.width=Math.max(0,Math.min(100,P.z/FIN*100))+'%'}
 let ix=inp.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=inp.y+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
-/* Auto-run forward during races; the joystick remains available for steering. */
-if(run)iy=Math.max(.78,iy);
+/* Movement is fully controlled by the joystick / keyboard. */
 if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;
 const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}if(!run){ix=iy=0}
 const s=Math.sin(yaw),c=Math.cos(yaw),wx=-s*iy+c*ix,wz=-c*iy-s*ix;
