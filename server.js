@@ -100,6 +100,7 @@ function roomInfo(r) {
       id: p.id,
       name: p.name,
       color: p.color,
+      skinId: p.skinId || 0,
       on: p.on,
       fin: p.time != null,
       next: !!p.next
@@ -124,6 +125,7 @@ function uniqueName(r, n) {
   while (r.players.some(p => p.name === name)) name = n.slice(0, 10) + ' ' + k++;
   return name;
 }
+function cleanSkin(id) { id = parseInt(id, 10); return Number.isInteger(id) && id >= 0 && id <= 11 ? id : 0; }
 function cleanLevel(l) {
   l = parseInt(l, 10);
   return l >= 1 && l <= NLEV ? l : 1;
@@ -167,9 +169,10 @@ function destroyRoom(r) {
   rooms.delete(r.code);
 }
 
-function addPlayer(r, p, name, color) {
+function addPlayer(r, p, name, color, skinId) {
   p.name = uniqueName(r, name);
   p.color = color;
+  p.skinId = skinId;
   p.on = true;
   p.time = null;
   p.next = false;
@@ -341,6 +344,7 @@ function leaveRoom(p) {
         id: p.id,
         name: p.name,
         color: p.color,
+        skinId: p.skinId || 0,
         on: false,
         time: p.time,
         next: false,
@@ -387,7 +391,7 @@ function onMessage(p, m) {
         return send(p.ws, { t: 'err', m: 'Server is busy, try again' });
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
+      addPlayer(r, p, cleanName(m.name), cleanColor(m.color), cleanSkin(m.skinId));
       return pushRoom(r);
     }
 
@@ -552,6 +556,7 @@ wss.on('connection', ws => {
     room: null,
     name: 'Player',
     color: COLORS[0],
+    skinId: 0,
     on: false,
     time: null,
     next: false
