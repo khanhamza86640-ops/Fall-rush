@@ -1,7 +1,7 @@
 /* FALL RUSH progression + cosmetics */
 (function(){
 'use strict';
-const K={wallet:'fr_wallet_v2',owned:'fr_owned_v2',daily:'fr_daily_v2',pass:'fr_pass_v2',clubs:'fr_clubs_v1',fx:'fr_fx_v1'};
+const K={wallet:'fr_wallet_v2',owned:'fr_owned_v3',daily:'fr_daily_v2',pass:'fr_pass_v2',clubs:'fr_clubs_v1',fx:'fr_fx_v1'};
 const skins=[
 {id:0,name:'Classic Blue Bot',gender:'male',rarity:'COMMON',color:0x278cff,cost:0,currency:'free'},
 {id:1,name:'Desi Saffron Runner',gender:'male',rarity:'COMMON',color:0xff8a24,cost:0,currency:'free'},
