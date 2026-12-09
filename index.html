@@ -123,7 +123,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 <script>
 if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m.textContent='3D engine failed to load. Check internet and reload.';const p=document.getElementById('loadpct');if(p)p.textContent='ERROR';throw new Error('THREE failed to load')}
 const $=id=>document.getElementById(id);
-let loadValue=0,splashDone=false;
+let loadValue=0,splashDone=false,splashComplete=false,loadTicker=null;
 function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value));if($('loadfill'))$('loadfill').style.width=loadValue+'%';if($('loadpct'))$('loadpct').textContent=Math.round(loadValue)+'%';if(message&&$('loadmsg'))$('loadmsg').textContent=message}
 loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
@@ -141,7 +141,7 @@ let AC,muted=false;
 function snd(f,d,t='square',v=.12,to){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,AC.currentTime);if(to)o.frequency.exponentialRampToValueAtTime(to,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const SFX={jump:()=>snd(300,.18,'square',.1,700),land:()=>snd(120,.1,'triangle',.2,60),bump:()=>snd(400,.25,'sawtooth',.12,90),resp:()=>snd(600,.4,'sine',.15,150),tick:()=>snd(500,.12,'sine',.15),go:()=>snd(900,.4,'square',.12),cp:()=>{snd(700,.1,'sine');setTimeout(()=>snd(1000,.15,'sine'),100)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.25,'square',.12),i*140))};
 let themeNodes=[],loadMusicTimer=null,loadMusicStep=0;
-function startLoadingMusic(){if(muted||loadMusicTimer)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const melody=[659,784,988,784,880,1047,988,784,659,784,880,988,1175,1047,988,784];loadMusicTimer=setInterval(()=>{if(muted||splashDone){stopLoadingMusic();return}snd(melody[loadMusicStep%melody.length],.13,'triangle',.045,melody[(loadMusicStep+1)%melody.length]);if(loadMusicStep%4===0)snd(164,.16,'sine',.025,110);loadMusicStep++},165)}catch(e){}}
+function startLoadingMusic(){if(muted||loadMusicTimer)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const melody=[659,784,988,784,880,1047,988,784,659,784,880,988,1175,1047,988,784];loadMusicTimer=setInterval(()=>{if(muted||splashComplete){stopLoadingMusic();return}snd(melody[loadMusicStep%melody.length],.13,'triangle',.045,melody[(loadMusicStep+1)%melody.length]);if(loadMusicStep%4===0)snd(164,.16,'sine',.025,110);loadMusicStep++},165)}catch(e){}}
 function stopLoadingMusic(){if(loadMusicTimer){clearInterval(loadMusicTimer);loadMusicTimer=null}}
 
 function startTheme(n){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();themeNodes.forEach(o=>{try{o.stop()}catch(e){}});themeNodes=[];const notes=[[220,330],[110,164.8],[196,293.7],[82.4,123.5],[146.8,220],[174.6,261.6]][(n-1)%6];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?'triangle':'sine';o.frequency.value=f;g.gain.value=.012;o.connect(g);g.connect(AC.destination);o.start();themeNodes.push(o)})}catch(e){}}
@@ -619,7 +619,7 @@ if(state==='done'){yaw+=dt*.5}
 }
 function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(performance.now()-previewStarted)/2000));const routeZ=10+(FIN-10)*progress;cam.position.set(0,30,routeZ+18);cam.lookAt(0,0,routeZ-16)}else{const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?14:8.5,cp_=Math.cos(pitch);
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
-R.render(scene,cam);if(!splashDone){splashDone=true;stopLoadingMusic();loadTo(100,'Ready! Let the race begin!');SFX.cp();setTimeout(()=>$('splash').classList.add('hide'),650)}}
+R.render(scene,cam);if(!splashDone){splashDone=true;loadTicker=setInterval(()=>{if(loadValue<97)loadTo(Math.min(97,loadValue+1.1),['Loading obstacles...','Waking up racers...','Polishing crowns...','Setting the podium...','Almost ready!'][Math.floor(loadValue/20)%5])},55);setTimeout(()=>{splashComplete=true;if(loadTicker)clearInterval(loadTicker);stopLoadingMusic();loadTo(100,'Ready! Let the race begin!');SFX.cp();setTimeout(()=>$('splash').classList.add('hide'),500)},1900)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=14").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=15").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
