@@ -130,7 +130,7 @@ try{myName=localStorage.getItem('fr_name')||'';myGender=localStorage.getItem('fr
 $('name').value=myName;
 function chooseGender(g){myGender=g;try{localStorage.setItem('fr_gender',g)}catch(e){}$('boy').classList.toggle('selected',g==='male');$('girl').classList.toggle('selected',g==='female');rebuildPlayer();drawSkins()}
 $('boy').onclick=()=>chooseGender('male');$('girl').onclick=()=>chooseGender('female');
-const skinNames=['Street Boy','Sunny Girl','Sport Runner','Pink Runner','Royal Hero','Party Star','Fire Suit','Jungle Scout','Neon Armor','Star Mage','Skater','Pop Star','Cyber Suit','Flower Girl','Shadow Ninja','Golden Royal','Crystal Guard','Night Hero','Dino Suit','Ice Princess'];
+const skinNames=['Street Champ','Sunny Star','Sport Runner','Pink Runner','Royal Hero','Party Star','Fire Suit','Jungle Scout','Neon Armor','Star Mage','Skater','Pop Star','Cyber Suit','Flower Girl','Shadow Ninja','Golden Royal','Crystal Guard','Night Hero','Dino Suit','Ice Princess','Chai Champion','Cricket Rocket','Auto Ace','Dhol Dancer','Desi Ninja','Maharaja','Space Samosa','Monsoon Rider','Street Skater','Festival Hero','Cyber Rickshaw','Kite Master'];
 function drawSkins(){const el=$('skin-grid');el.textContent='';skinNames.forEach((n,i)=>{const b=document.createElement('button');b.className='skin-choice'+(i===mySkinId?' selected':'');b.textContent=n;b.onclick=()=>{mySkinId=i;myColor=COLS[i%COLS.length];try{localStorage.setItem('fr_skin',String(i));localStorage.setItem('fr_col',String(myColor))}catch(e){}drawSkins();rebuildPlayer()};el.appendChild(b)})}
 drawSkins();$('boy').classList.toggle('selected',myGender==='male');$('girl').classList.toggle('selected',myGender==='female');
 COLS.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c.toString(16).padStart(6,'0');if(c===myColor)i.className='on';i.onclick=()=>{myColor=c;[...$('sw').children].forEach(x=>x.className='');i.className='on';rebuildPlayer()};$('sw').appendChild(i)});
@@ -250,6 +250,62 @@ function makeChar(color,skinId=mySkinId){
  if([7,23,29].includes(skin)){sphere(g,[.14,.12,.12],[.23,1.39,.2],trim);box(g,[.08,.23,.08],[.25,1.12,.2],dark)}
  if([8,9,12,16,17,21,22,24,28,31].includes(skin)){box(g,[.57,.12,.04],[0,1.34,.27],trim);sphere(g,[.09,.09,.06],[0,1.08,.31],white,14)}
  if([5,13,19].includes(skin)){cylinder(g,.33,.43,.18,[0,.79,0],trim);sphere(g,[.10,.10,.08],[.25,1.42,.2],trim)}
+ // Eight extra original Desi-inspired hero looks, built from lightweight Three.js meshes.
+ if(skin===20){ // Chai Champion
+  const cup=cylinder(g,.105,.075,.24,[.43,1.05,.12],mat(0xf4e5c8));cup.rotation.z=-.18;
+  sphere(head,[.22,.055,.045],[0,-.19,.34],dark,16);
+ }
+ if(skin===21){ // Cricket Rocket
+  sphere(head,[.43,.12,.39],[0,.31,0],mat(0x182038),20);
+  box(head,[.46,.045,.08],[0,.20,.34],trim);
+  box(g,[.09,.52,.09],[.48,.95,.02],mat(0x9b6a3c));
+ }
+ if(skin===22){ // Auto Ace
+  box(g,[.63,.16,.38],[0,.83,0],mat(0x159b68));
+  box(g,[.13,.45,.08],[0,1.14,.30],mat(0xffd43b));
+  sphere(head,[.10,.10,.08],[.25,1.42,.2],mat(0xffd43b),12);
+ }
+ if(skin===23){ // Dhol Dancer
+  const drum=cylinder(g,.19,.19,.34,[.49,1.05,0],mat(0xc57b36));drum.rotation.z=Math.PI/2;
+  sphere(g,[.20,.20,.20],[0,1.45,-.03],trim,16);
+ }
+ if(skin===24){ // Desi Ninja
+  box(head,[.78,.16,.10],[0,-.02,.30],mat(0x25305a));
+  box(g,[.58,.12,.34],[0,.84,0],dark);
+ }
+ if(skin===25){ // Maharaja
+  cylinder(head,.22,.30,.17,[0,.43,0],trim);
+  const jewel=new THREE.Mesh(new THREE.ConeGeometry(.10,.22,7),mat(0xffe36a));jewel.position.set(0,.62,.02);head.add(jewel);
+  sphere(head,[.16,.055,.04],[0,.28,.34],mat(0x8d273d),16);
+ }
+ if(skin===26){ // Space Samosa
+  sphere(head,[.48,.49,.43],[0,.02,-.02],mat(0x9bdcf2),24);
+  box(head,[.48,.13,.06],[0,-.10,.35],mat(0x24466d));
+  box(g,[.65,.16,.38],[0,1.12,0],white);
+ }
+ if(skin===27){ // Monsoon Rider
+  const hood=sphere(head,[.44,.24,.39],[0,.22,-.02],mat(0x287d9c),20);
+  box(g,[.66,.16,.38],[0,.83,0],mat(0x287d9c));
+  const umbrella=cylinder(g,.035,.035,.72,[.52,1.55,-.12],dark);umbrella.rotation.z=-.25;
+  sphere(g,[.34,.10,.34],[.52,1.92,-.12],mat(0xffd14b),16);
+ }
+ if(skin===28){ // Street Skater
+  box(g,[.34,.10,.29],[-.23,.57,.03],dark);box(g,[.34,.10,.29],[.23,.57,.03],dark);
+  sphere(head,[.43,.08,.39],[0,.30,-.02],trim,18);
+ }
+ if(skin===29){ // Festival Hero
+  for(let j=0;j<7;j++){const bead=sphere(g,[.045,.045,.045],[(j-3)*.075,1.48,.29],mat(j%2?0xffd34e:0xff6b35),10)}
+  box(g,[.62,.13,.36],[0,.84,0],trim);
+ }
+ if(skin===30){ // Cyber Rickshaw
+  box(g,[.62,.17,.37],[0,.82,0],mat(0x167e80));
+  sphere(head,[.44,.10,.38],[0,.30,-.01],mat(0xffd34b),18);
+  box(head,[.48,.07,.04],[0,.08,.34],mat(0x28e0e0));
+ }
+ if(skin===31){ // Kite Master
+  const scarf=box(g,[.10,.48,.08],[.32,1.35,-.20],mat(0xff7c45));scarf.rotation.z=-.35;
+  const kite=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),trim);kite.position.set(-.47,1.72,-.08);g.add(kite);
+ }
  g.body=torso;g.head=head;g.gender=myGender;g.userData.walkPhase=0;
  if(myGender==='female'){
   /* Distinct female runner silhouette: long sculpted hair, ponytail and layered race outfit. */
