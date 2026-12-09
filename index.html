@@ -617,7 +617,7 @@ me.body.rotation.x=stun>0?Math.sin(t*18)*.18:0;
 if(state==='done'){yaw+=dt*.5}
 }
 }
-function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(performance.now()-previewStarted)/2000));const routeZ=10+(FIN-10)*progress;cam.position.set(0,30,routeZ+18);cam.lookAt(0,0,routeZ-16)}else{const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?14:8.5,cp_=Math.cos(pitch);
+function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(performance.now()-previewStarted)/2000));const routeZ=10+(FIN-10)*progress;cam.position.set(0,30,routeZ+18);cam.lookAt(0,0,routeZ-16)}else{const tx=P.x,ty=P.y+1.4,tz=P.z,d=state==='menu'?8.8:8.5,cp_=Math.cos(pitch);
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTicker=setInterval(()=>{if(loadValue<97)loadTo(Math.min(97,loadValue+1.1),['Loading obstacles...','Waking up racers...','Polishing crowns...','Setting the podium...','Almost ready!'][Math.floor(loadValue/20)%5])},55);setTimeout(()=>{splashComplete=true;if(loadTicker)clearInterval(loadTicker);stopLoadingMusic();loadTo(100,'Ready! Let the race begin!');SFX.cp();setTimeout(()=>$('splash').classList.add('hide'),500)},1900)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
