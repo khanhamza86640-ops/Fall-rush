@@ -271,3 +271,50 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  document.head.appendChild(st);
 })();
 })();
+
+/* FALL RUSH tournaments + compact left-side lobby menu. */
+(function(){
+  'use strict';
+  const css=document.createElement('style');
+  css.id='fr-tournaments-compact-style';
+  css.textContent=`
+    #fr-nav{left:clamp(8px,1.8vw,20px)!important;right:auto!important;top:55%!important;bottom:auto!important;transform:translateY(-42%)!important;width:clamp(96px,12vw,148px)!important;max-width:148px!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:15!important}
+    #fr-nav button{width:100%!important;min-height:34px!important;padding:6px 4px!important;font-size:clamp(9px,1.05vw,12px)!important;line-height:1.1!important;border-radius:11px!important;box-shadow:0 3px 0 #40268d!important}
+    #fr-nav #fr-tournaments{background:linear-gradient(145deg,#ffe36a,#ff922b)!important;color:#54245a!important;text-shadow:none!important;box-shadow:0 3px 0 #a94a17!important;border-color:#fff!important}
+    #menu .profile-label{left:12px!important;top:15vh!important;width:clamp(100px,15vw,190px)!important;font-size:clamp(9px,1vw,12px)!important}
+    #menu #name{left:12px!important;top:calc(15vh + 22px)!important;width:clamp(100px,15vw,190px)!important;padding:6px 9px!important;font-size:clamp(11px,1.1vw,14px)!important}
+    #menu .home-play{right:calc(env(safe-area-inset-right,0px) + 12px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;width:clamp(125px,31vw,250px)!important;min-height:48px!important;padding:9px 10px!important;font-size:clamp(18px,2.5vw,27px)!important;box-sizing:border-box!important}
+    #menu #quick{right:calc(env(safe-area-inset-right,0px) + clamp(140px,34vw,265px))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;width:clamp(84px,17vw,125px)!important;min-height:44px!important;padding:8px 5px!important;box-sizing:border-box!important}
+    #menu .home-section{right:calc(env(safe-area-inset-right,0px) + 12px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important;width:clamp(125px,31vw,250px)!important}
+    #fr-tournament-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:#100b38d9;backdrop-filter:blur(7px);font-family:system-ui,sans-serif}
+    #fr-tournament-modal.open{display:flex}
+    #fr-tournament-card{width:min(94vw,520px);max-height:86dvh;overflow:auto;border:3px solid #ffe28a;border-radius:22px;padding:16px;color:#fff;background:linear-gradient(145deg,#34206f,#602b9f 58%,#a54c3c);box-shadow:0 10px 0 #201047,0 18px 45px #0007}
+    #fr-tournament-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    #fr-tournament-head h2{margin:0;font-size:clamp(21px,5vw,29px);color:#ffe36a;text-shadow:0 3px #4a236d}
+    #fr-tournament-close{border:2px solid #fff;border-radius:10px;padding:8px 13px;background:#ff7444;color:#fff;font-weight:900}
+    .fr-tournament-item{margin:9px 0;padding:12px;border:1px solid #ffffff55;border-radius:14px;background:#ffffff18}
+    .fr-tournament-item strong{display:block;font-size:16px;color:#fff}
+    .fr-tournament-item p{margin:5px 0 0;font-size:12px;line-height:1.4;color:#f4eaff}
+    .fr-tournament-status{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:20px;background:#ffe36a;color:#54245a;font-size:10px;font-weight:1000;letter-spacing:.6px}
+    #fr-tournament-note{font-size:11px;line-height:1.4;color:#f2e9ff;opacity:.9;margin:12px 2px 0}
+    @media(max-width:700px){#fr-nav{left:7px!important;width:clamp(88px,23vw,106px)!important;gap:4px!important}#fr-nav button{min-height:31px!important;padding:5px 3px!important;font-size:9px!important}#menu .profile-label{left:8px!important;top:14vh!important;width:100px!important}#menu #name{left:8px!important;top:calc(14vh + 19px)!important;width:100px!important}#menu .home-play{right:calc(env(safe-area-inset-right,0px) + 8px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;width:34vw!important;min-width:112px!important;min-height:46px!important;font-size:20px!important}#menu #quick{right:calc(env(safe-area-inset-right,0px) + 35vw + 10px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;width:86px!important;font-size:10px!important}#menu .home-section{right:calc(env(safe-area-inset-right,0px) + 8px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 58px)!important;width:34vw!important}}
+    @media(max-height:430px){#fr-nav{top:53%!important;gap:3px!important}#fr-nav button{min-height:29px!important;padding:4px 2px!important}#menu .profile-label{top:12vh!important}#menu #name{top:calc(12vh + 19px)!important}#menu .home-play,#menu #quick{bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important}}
+  `;
+  document.head.appendChild(css);
+  function openTournament(){const m=document.getElementById('fr-tournament-modal');if(m)m.classList.add('open')}
+  function closeTournament(){const m=document.getElementById('fr-tournament-modal');if(m)m.classList.remove('open')}
+  function install(){
+    const nav=document.getElementById('fr-nav');
+    if(nav&&!document.getElementById('fr-tournaments')){
+      const b=document.createElement('button');b.id='fr-tournaments';b.type='button';b.textContent='🏆 TOURNAMENTS';b.addEventListener('click',openTournament);nav.appendChild(b);
+    }
+    if(!document.getElementById('fr-tournament-modal')){
+      const m=document.createElement('div');m.id='fr-tournament-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','fr-tournament-title');
+      m.innerHTML='<div id="fr-tournament-card"><div id="fr-tournament-head"><h2 id="fr-tournament-title">🏆 TOURNAMENTS</h2><button id="fr-tournament-close" type="button">CLOSE ✕</button></div><div class="fr-tournament-item"><strong>🌈 Sky Dash Sprint</strong><p>Short obstacle race · Solo practice event · No entry fee</p><span class="fr-tournament-status">ACTIVE · PRACTICE</span></div><div class="fr-tournament-item"><strong>👑 Crown Rush Cup</strong><p>6-map challenge · Race for your best finish time</p><span class="fr-tournament-status">UPCOMING · COMING SOON</span></div><div class="fr-tournament-item"><strong>⚡ Neon Night Run</strong><p>Cyber arena time trial · Play when the event opens</p><span class="fr-tournament-status">UPCOMING · COMING SOON</span></div><p id="fr-tournament-note">These are in-game event previews. Online tournament matchmaking and rewards are not active yet.</p></div>';
+      document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)closeTournament()});m.querySelector('#fr-tournament-close').addEventListener('click',closeTournament);
+    }
+  }
+  install();
+  const watch=new MutationObserver(install);watch.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTournament()});
+})();
