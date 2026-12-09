@@ -416,7 +416,7 @@ function onMessage(p, m) {
         return send(p.ws, { t: 'err', m: 'Room is full (4 players max)' });
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
+      addPlayer(r, p, cleanName(m.name), cleanColor(m.color), cleanSkin(m.skinId));
       return pushRoom(r);
     }
 
@@ -439,7 +439,7 @@ function onMessage(p, m) {
         return send(p.ws, { t: 'err', m: 'Server is busy, try again' });
       }
 
-      addPlayer(r, p, cleanName(m.name), cleanColor(m.color));
+      addPlayer(r, p, cleanName(m.name), cleanColor(m.color), cleanSkin(m.skinId));
       armQuick(r, connected(r).length >= MAX ? QUICK_FULL : QUICK_WAIT);
       return pushRoom(r);
     }
