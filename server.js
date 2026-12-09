@@ -148,7 +148,8 @@ function makeRoom(quick, level) {
     startAt: 0,
     finished: 0,
     cap: null,
-    hard: null
+    hard: null,
+    hexTiles: new Set()
   };
   rooms.set(code, r);
   return r;
@@ -242,6 +243,7 @@ function startRace(r) {
   r.awaitingNext = false;
   r.state = 'race';
   r.finished = 0;
+  r.hexTiles.clear();
   r.startAt = Date.now() + COUNTDOWN_MS;
 
   for (const p of r.players) {
@@ -487,6 +489,14 @@ function onMessage(p, m) {
       p.next = true;
       pushRoom(r);
       return maybeStartNext(r);
+    }
+
+    case 'hx': {
+      const r = p.room;
+      const tile = Number(m.tile);
+      if (!r || r.state !== 'race' || !Number.isInteger(tile) || tile < 0 || tile > 500 || r.hexTiles.has(tile)) return;
+      r.hexTiles.add(tile);
+      return bcast(r, { t: 'hx', tile, dropAt: Date.now() + 1000 });
     }
 
     case 's': {
