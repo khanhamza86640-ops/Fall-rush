@@ -140,7 +140,10 @@ COLS.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c.to
 let AC,muted=false;
 function snd(f,d,t='square',v=.12,to){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,AC.currentTime);if(to)o.frequency.exponentialRampToValueAtTime(to,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const SFX={jump:()=>snd(300,.18,'square',.1,700),land:()=>snd(120,.1,'triangle',.2,60),bump:()=>snd(400,.25,'sawtooth',.12,90),resp:()=>snd(600,.4,'sine',.15,150),tick:()=>snd(500,.12,'sine',.15),go:()=>snd(900,.4,'square',.12),cp:()=>{snd(700,.1,'sine');setTimeout(()=>snd(1000,.15,'sine'),100)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.25,'square',.12),i*140))};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
+let themeNodes=[];
+function startTheme(n){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();themeNodes.forEach(o=>{try{o.stop()}catch(e){}});themeNodes=[];const notes=[[220,330],[110,164.8],[196,293.7],[82.4,123.5],[146.8,220],[174.6,261.6]][(n-1)%6];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?'triangle':'sine';o.frequency.value=f;g.gain.value=.012;o.connect(g);g.connect(AC.destination);o.start();themeNodes.push(o)})}catch(e){}}
+
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted){themeNodes.forEach(o=>{try{o.stop()}catch(e){}});themeNodes=[]}else startTheme(level)};
 /* ---------- scene ---------- */
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x7ad7ff);scene.fog=new THREE.Fog(0x7ad7ff,60,200);
@@ -439,7 +442,7 @@ function toast(s){$('toast').textContent=s;setTimeout(()=>{if($('toast').textCon
 function showHud(on){['hud','joy','jump'].forEach(i=>$(i).classList.toggle('hide',!on))}
 /* 2-second full-course camera flyover, then the synced 3-2-1-GO countdown. */
 let previewStarted=0;
-function startRace(){runId++;const thisRun=runId;ot=0;cp=0;respawn(false);raceT=0;$('time').textContent='0.00';$('fill').style.width='0%';state='preview';previewStarted=performance.now();me.visible=false;$('big').textContent='MAP PREVIEW';$('menu').classList.add('hide');$('lobby').classList.add('hide');$('end').classList.add('hide');showHud(true);
+function startRace(){startTheme(level);runId++;const thisRun=runId;ot=0;cp=0;respawn(false);raceT=0;$('time').textContent='0.00';$('fill').style.width='0%';state='preview';previewStarted=performance.now();me.visible=false;$('big').textContent='MAP PREVIEW';$('menu').classList.add('hide');$('lobby').classList.add('hide');$('end').classList.add('hide');showHud(true);
 setTimeout(()=>{if(state!=='preview'||thisRun!==runId)return;me.visible=true;state='count';const iv=online?1200:900;let n=3;const step=()=>{if(state!=='count'||thisRun!==runId)return;if(n>0){$('big').textContent=n;SFX.tick();n--;setTimeout(step,iv)}else{$('big').textContent='GO!';SFX.go();state='race';setTimeout(()=>$('big').textContent='',700)}};step()},2000)}
 function finish(){state='done';SFX.win();if(window.frOnFinish)window.frOnFinish();
 if(online){net({t:'fin'});$('big').textContent='FINISH!';setTimeout(()=>{if(state==='done')$('big').textContent=''},1800);toast('Waiting for other players…');return}
