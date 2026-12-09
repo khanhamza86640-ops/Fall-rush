@@ -3,38 +3,19 @@
 'use strict';
 const K={wallet:'fr_wallet_v2',owned:'fr_owned_v2',daily:'fr_daily_v2',pass:'fr_pass_v2',clubs:'fr_clubs_v1',fx:'fr_fx_v1'};
 const skins=[
-{id:0,name:'Street Boy',gender:'male',rarity:'COMMON',color:0xff4f6d,cost:0,currency:'free'},
-{id:1,name:'Sunny Runner',gender:'male',rarity:'COMMON',color:0xffc928,cost:0,currency:'free'},
-{id:2,name:'Mint Boy',gender:'male',rarity:'RARE',color:0x3ddc97,cost:0,currency:'free'},
-{id:3,name:'Aqua Runner',gender:'male',rarity:'RARE',color:0x4cc9f0,cost:250,currency:'coins'},
-{id:4,name:'Royal Boy',gender:'male',rarity:'EPIC',color:0xb072ff,cost:400,currency:'coins'},
-{id:5,name:'Bubble Pop',gender:'male',rarity:'EPIC',color:0xff8fab,cost:550,currency:'coins'},
-{id:6,name:'Fire Boy',gender:'male',rarity:'LEGENDARY',color:0xff9a3c,cost:700,currency:'coins'},
-{id:7,name:'Jungle Scout',gender:'male',rarity:'RARE',color:0x20c7c9,cost:25,currency:'gems'},
-{id:8,name:'Neon Boy',gender:'male',rarity:'LEGENDARY',color:0x7c4dff,cost:40,currency:'gems'},
-{id:9,name:'Star Mage',gender:'male',rarity:'MYTHIC',color:0x222b55,cost:60,currency:'gems'},
-{id:10,name:'Skater Boy',gender:'male',rarity:'RARE',color:0x20a4f3,cost:300,currency:'coins'},
-{id:11,name:'Pop Star',gender:'male',rarity:'RARE',color:0xff5ca8,cost:300,currency:'coins'},
-{id:12,name:'Cobalt Hero',gender:'male',rarity:'EPIC',color:0x3155db,cost:500,currency:'coins'},
-{id:13,name:'Candy Hero',gender:'male',rarity:'EPIC',color:0xf48acb,cost:500,currency:'coins'},
-{id:14,name:'Shadow Ninja',gender:'male',rarity:'LEGENDARY',color:0x34334f,cost:900,currency:'coins'},
-{id:15,name:'Golden Knight',gender:'male',rarity:'LEGENDARY',color:0xf5b82e,cost:900,currency:'coins'},
-{id:16,name:'Cosmic Boy',gender:'male',rarity:'MYTHIC',color:0x5b46c8,cost:75,currency:'gems'},
-{id:17,name:'Crystal Guard',gender:'male',rarity:'MYTHIC',color:0x56d9e8,cost:75,currency:'gems'},
-{id:18,name:'Dino Boy',gender:'male',rarity:'EPIC',color:0x65b84a,cost:650,currency:'coins'},
-{id:19,name:'Daisy Hero',gender:'male',rarity:'EPIC',color:0xff91a4,cost:650,currency:'coins'}
-,{id:20,name:'Frost Guardian',gender:'male',rarity:'LEGENDARY',color:0x75dff5,cost:950,currency:'coins'}
-,{id:21,name:'Volcano Knight',gender:'male',rarity:'MYTHIC',color:0xe94b32,cost:85,currency:'gems'}
-,{id:22,name:'Galaxy Pilot',gender:'male',rarity:'EPIC',color:0x4856d8,cost:750,currency:'coins'}
-,{id:23,name:'Desert Ranger',gender:'male',rarity:'RARE',color:0xc58b48,cost:450,currency:'coins'}
-,{id:24,name:'Mecha Titan',gender:'male',rarity:'MYTHIC',color:0x36c9bb,cost:95,currency:'gems'}
-,{id:25,name:'Royal Samurai',gender:'male',rarity:'LEGENDARY',color:0xc32e50,cost:1100,currency:'coins'}
-,{id:26,name:'Jelly Knight',gender:'male',rarity:'EPIC',color:0x58c8ed,cost:800,currency:'coins'}
-,{id:27,name:'Pumpkin Hero',gender:'male',rarity:'RARE',color:0xff8a24,cost:500,currency:'coins'}
-,{id:28,name:'Thunder Ace',gender:'male',rarity:'MYTHIC',color:0xf4d32e,cost:110,currency:'gems'}
-,{id:29,name:'Deep Sea Diver',gender:'male',rarity:'EPIC',color:0x2376b9,cost:850,currency:'coins'}
-,{id:30,name:'Emerald Beast',gender:'male',rarity:'LEGENDARY',color:0x28a86b,cost:1200,currency:'coins'}
-,{id:31,name:'Neon Phantom',gender:'male',rarity:'MYTHIC',color:0xb44cff,cost:125,currency:'gems'}];
+{id:0,name:'Classic Blue Bot',gender:'male',rarity:'COMMON',color:0x278cff,cost:0,currency:'free'},
+{id:1,name:'Desi Saffron Runner',gender:'male',rarity:'COMMON',color:0xff8a24,cost:0,currency:'free'},
+{id:2,name:'Cute Forest Fox',gender:'male',rarity:'COMMON',color:0xd97732,cost:0,currency:'free'},
+{id:3,name:'Shadow Ninja',gender:'male',rarity:'RARE',color:0x171923,cost:500,currency:'coins'},
+{id:4,name:'Cyber Neon',gender:'male',rarity:'RARE',color:0x08d9f5,cost:750,currency:'coins'},
+{id:5,name:'Jungle Commando',gender:'male',rarity:'RARE',color:0x397b3d,cost:1000,currency:'coins'},
+{id:6,name:'Pink Star',gender:'male',rarity:'RARE',color:0xff65b7,cost:1000,currency:'coins'},
+{id:7,name:'Space Astronaut',gender:'male',rarity:'EPIC',color:0xe9f2ff,cost:2000,currency:'coins'},
+{id:8,name:'Fire Demon',gender:'male',rarity:'EPIC',color:0xd92d35,cost:2500,currency:'coins'},
+{id:9,name:'Ice Wizard',gender:'male',rarity:'EPIC',color:0x69cfff,cost:3500,currency:'coins'},
+{id:10,name:'Golden Maharaja King',gender:'male',rarity:'LEGENDARY',color:0xffc52e,cost:5000,currency:'coins'},
+{id:11,name:'Rainbow Glitch Bot',gender:'male',rarity:'LEGENDARY',color:0x8d5cff,cost:5000,currency:'coins'}
+];
 const victories=[{id:'wave',name:'Winner Wave',cost:0,currency:'free',rarity:'COMMON'},{id:'spin',name:'Victory Spin',cost:150,currency:'coins',rarity:'RARE'},{id:'super',name:'Super Pose',cost:300,currency:'coins',rarity:'EPIC'},{id:'star',name:'Star Burst',cost:15,currency:'gems',rarity:'LEGENDARY'}];
 const trails=[{id:'puff',name:'Cloud Puffs',cost:0,currency:'free',color:0xffffff},{id:'spark',name:'Neon Sparks',cost:120,currency:'coins',color:0x4cc9f0},{id:'confetti',name:'Party Confetti',cost:250,currency:'coins',color:0xffc928},{id:'flame',name:'Fire Trail',cost:15,currency:'gems',color:0xff6b35}];
 function read(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v}catch(e){return d}}
@@ -50,7 +31,30 @@ function open(p){page=p;document.getElementById('fr-panel').classList.add('open'
 function close(){document.getElementById('fr-panel').classList.remove('open')}
 function setTabs(arr){const t=document.getElementById('fr-tabs');t.innerHTML=arr.map(x=>'<button data-filter="'+x[0]+'" class="'+(filter===x[0]?'active':'')+'">'+x[1]+'</button>').join('');t.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()})}
 function button(label,fn,disabled){const b=document.createElement('button');b.className='fr-action';b.textContent=label;b.disabled=!!disabled;b.onclick=fn;return b}
-function renderSkins(){setTabs([['all','ALL'],['male','ALL SKINS'],['owned','OWNED'],['coins','COINS'],['gems','DIAMONDS']]);const root=document.getElementById('fr-content');root.innerHTML='<div id="fr-grid"></div><div class="fr-info" id="fr-info">Choose a skin to preview it on your 3D runner, then equip it. Collection saves on this device.</div>';const grid=document.getElementById('fr-grid');skins.filter(s=>filter==='owned'?owned.includes(s.id):filter==='male'?s.gender==='male':filter==='coins'?s.currency==='coins':filter==='gems'?s.currency==='gems':true).forEach(s=>{const card=document.createElement('div');card.className='fr-card '+s.rarity.toLowerCase();const av=document.createElement('div');av.className='fr-avatar';av.dataset.skin=String(s.id);av.style.setProperty('--skin',hex(s.color));av.style.setProperty('--accent',hex((s.color^0x55aaff)&0xffffff));av.innerHTML='<i class="head"></i><i class="hair"></i><i class="eyes"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i><i class="shoe left"></i><i class="shoe right"></i>';const name=document.createElement('b');name.textContent=s.name;const rarity=document.createElement('div');rarity.className='fr-rarity';rarity.textContent='♂ BOY · '+s.rarity;const cost=document.createElement('small');cost.textContent=s.cost===0?'STARTER':(s.currency==='gems'?'💎 ':'🪙 ')+s.cost;const has=owned.includes(s.id),selected=typeof mySkinId!=='undefined'&&mySkinId===s.id;card.onclick=()=>{mySkinId=s.id;myColor=s.color;try{localStorage.setItem('fr_gender',myGender||'male')}catch(e){}if(typeof rebuildPlayer==='function')rebuildPlayer();const info=document.getElementById('fr-info');if(info)info.textContent='Preview: '+s.name+' — left side par full 3D character dekho. Unlock ya Equip dabao save karne ke liye.'};const act=button(has?(selected?'EQUIPPED':'EQUIP'):'UNLOCK',e=>{e.stopPropagation();if(!has){if(s.currency==='gems'?wallet.gems<s.cost:wallet.coins<s.cost){document.getElementById('fr-info').textContent='Not enough currency. Complete races to earn more!';return}if(s.currency==='gems')wallet.gems-=s.cost;else wallet.coins-=s.cost;owned.push(s.id)}mySkinId=s.id;myColor=s.color;try{localStorage.setItem('fr_skin',String(s.id));localStorage.setItem('fr_col',String(s.color));localStorage.setItem('fr_gender',myGender||'male')}catch(e){}if(typeof rebuildPlayer==='function')rebuildPlayer();save();render()},selected);card.append(av,name,rarity,cost,act);grid.append(card)})}
+function renderSkins(){
+ setTabs([['all','ALL'],['owned','OWNED'],['common','COMMON'],['rare','RARE'],['epic','EPIC'],['legendary','LEGENDARY']]);
+ const root=document.getElementById('fr-content');
+ root.innerHTML='<div class="fr-info">12 UNIQUE CHARACTERS · Tap a card to preview the 3D model on the lobby stage. Unlock with coins, then equip it.</div><div id="fr-grid"></div><div class="fr-info" id="fr-info">Selected preview appears on the lobby character. Your collection saves on this device.</div>';
+ const grid=document.getElementById('fr-grid');
+ skins.filter(s=>filter==='owned'?owned.includes(s.id):filter==='all'?true:s.rarity.toLowerCase()===filter).forEach(s=>{
+  const card=document.createElement('div');card.className='fr-card '+s.rarity.toLowerCase();
+  const av=document.createElement('div');av.className='fr-avatar';av.dataset.skin=String(s.id);av.style.setProperty('--skin',hex(s.color));av.style.setProperty('--accent',hex((s.color^0x55aaff)&0xffffff));
+  av.innerHTML='<i class="head"></i><i class="hair"></i><i class="eyes"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i><i class="shoe left"></i><i class="shoe right"></i>';
+  const name=document.createElement('b');name.textContent=s.name;
+  const rarity=document.createElement('div');rarity.className='fr-rarity';rarity.textContent=s.rarity;
+  const cost=document.createElement('small');cost.textContent=s.cost===0?'STARTER':('🪙 '+fmt(s.cost)+' COINS');
+  const has=owned.includes(s.id),selected=typeof mySkinId!=='undefined'&&mySkinId===s.id;
+  card.onclick=()=>{mySkinId=s.id;myColor=s.color;if(typeof rebuildPlayer==='function')rebuildPlayer();const info=document.getElementById('fr-info');if(info)info.textContent='3D PREVIEW: '+s.name+' · '+s.rarity+'. Unlock or Equip to save this character.'};
+  const act=button(has?(selected?'EQUIPPED':'EQUIP'):'UNLOCK',e=>{
+   e.stopPropagation();
+   if(!has){if(wallet.coins<s.cost){const info=document.getElementById('fr-info');if(info)info.textContent='Not enough coins yet. Complete races and daily rewards to earn more.';return}wallet.coins-=s.cost;owned.push(s.id)}
+   mySkinId=s.id;myColor=s.color;
+   try{localStorage.setItem('fr_skin',String(s.id));localStorage.setItem('fr_col',String(s.color))}catch(e){}
+   if(typeof rebuildPlayer==='function')rebuildPlayer();save();render();
+  },selected);
+  card.append(av,name,rarity,cost,act);grid.append(card);
+ });
+}
 function renderDaily(){setTabs([]);const now=new Date(),day=now.getDate(),today=now.getFullYear()+'-'+now.getMonth()+'-'+day,done=localStorage.getItem(K.daily)===today;const root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">🎁 DAILY REWARDS · Roz login karo aur reward lo!</div><div class="fr-calendar">'+Array.from({length:25},(_,i)=>'<div class="fr-day '+(i+1<day?'done':i+1>day?'lock':'')+'">DAY '+(i+1)+'<span>'+(i%7===6?'💎 3':'🪙 '+(50+(i+1)*5))+'</span></div>').join('')+'</div><button class="fr-claim" id="fr-claim">'+(done?'CLAIMED TODAY':'🎁 CLAIM TODAY\'S REWARD')+'</button><div class="fr-info">Ek din mein ek reward. Progress isi phone mein save hoti hai.</div>';document.getElementById('fr-claim').disabled=done;document.getElementById('fr-claim').onclick=()=>{const coins=50+day*5,gems=day%7===0?3:0;wallet.coins+=coins;wallet.gems+=gems;localStorage.setItem(K.daily,today);save();render()}}
 function renderPass(){setTabs([]);const tier=Math.min(20,Math.floor(xp/100)),root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">⭐ PARTY PASS · Race complete karo, XP kamao aur rewards unlock karo.<br>XP: '+xp+' / 2000</div><div class="fr-progress"><i style="width:'+Math.min(100,xp/20)+'%"></i></div><div id="fr-tiers"></div><div class="fr-info">Har race complete karne par 100 XP milte hain.</div>';const box=document.getElementById('fr-tiers');for(let n=1;n<=20;n++){const gem=n%5===0,reward=gem?5:100+n*10,row=document.createElement('div');row.className='fr-tier';const no=document.createElement('strong');no.textContent=n;const label=document.createElement('div');label.innerHTML='<b>LEVEL '+n+'</b><br><small>'+(gem?'💎 '+reward+' diamonds':'🪙 '+reward+' coins')+'</small>';const claim=document.createElement('button');claim.textContent=claimed.includes(n)?'CLAIMED':n<=tier?'CLAIM':'LOCKED';claim.disabled=n>tier||claimed.includes(n);claim.onclick=()=>{if(gem)wallet.gems+=reward;else wallet.coins+=reward;claimed.push(n);save();render()};row.append(no,label,claim);box.append(row)}}
 function renderClubs(){setTabs([]);const root=document.getElementById('fr-content');root.innerHTML='<div class="fr-info">🏆 CLUBS · Create Club ya available club join karo.<br>Abhi clubs ka local demo hai; online shared clubs server update ke baad connect honge.</div><input class="fr-input" id="fr-club-name" maxlength="18" placeholder="Club name (3–18 letters)"><button class="fr-claim" id="fr-create">＋ CREATE CLUB</button><div id="fr-club-list"></div>';document.getElementById('fr-create').onclick=()=>{const name=document.getElementById('fr-club-name').value.trim();if(name.length<3){document.getElementById('fr-club-name').placeholder='At least 3 letters chahiye';return}if(clubs.some(c=>c.name.toLowerCase()===name.toLowerCase()))return;if(clubs.length<20)clubs.unshift({name,members:1,joined:true,score:0});save();render()};const list=document.getElementById('fr-club-list');clubs.forEach(c=>{const row=document.createElement('div');row.className='fr-club';const b=document.createElement('b');b.textContent='🏅 '+c.name;const small=document.createElement('small');small.textContent=' · '+c.members+'/50 MEMBERS · '+c.score+' POINTS';const join=document.createElement('button');join.textContent=c.joined?'JOINED':'JOIN';join.disabled=!!c.joined;join.onclick=()=>{c.joined=true;c.members=Math.min(50,c.members+1);save();render()};row.append(b,small,join);list.append(row)})}
