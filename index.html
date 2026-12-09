@@ -119,6 +119,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')}</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m.textContent='3D engine failed to load. Check internet and reload.';const p=document.getElementById('loadpct');if(p)p.textContent='ERROR';throw new Error('THREE failed to load')}
 const $=id=>document.getElementById(id);
@@ -127,11 +128,11 @@ function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value))
 loadTo(28,'3D engine loaded...');
 const COLS=[0xff4f6d,0xffc928,0x3ddc97,0x4cc9f0,0xb072ff,0xff8fab,0xff9a3c];
 let myColor=COLS[0],myName='Player',mySkinId=0,myGender='male';
-try{myName=localStorage.getItem('fr_name')||'';myGender=localStorage.getItem('fr_gender')||'male';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=31){mySkinId=sid;const skinColors={7:0x20c7c9,8:0x7c4dff,9:0x222b55};if(skinColors[sid])myColor=skinColors[sid]}}catch(e){}
+try{myName=localStorage.getItem('fr_name')||'';myGender=localStorage.getItem('fr_gender')||'male';const c=+localStorage.getItem('fr_col');if(COLS.includes(c))myColor=c;const sid=+(localStorage.getItem('fr_skin')||0);if(Number.isInteger(sid)&&sid>=0&&sid<=11){mySkinId=sid;const skinColors={};if(skinColors[sid])myColor=skinColors[sid]}}catch(e){}
 $('name').value=myName;
 function chooseGender(g){myGender=g;try{localStorage.setItem('fr_gender',g)}catch(e){}$('boy').classList.toggle('selected',g==='male');$('girl').classList.toggle('selected',g==='female');rebuildPlayer();drawSkins()}
 $('boy').onclick=()=>chooseGender('male');$('girl').onclick=()=>chooseGender('female');
-const skinNames=['Street Champ','Sunny Star','Sport Runner','Pink Runner','Royal Hero','Party Star','Fire Suit','Jungle Scout','Neon Armor','Star Mage','Skater','Pop Star','Cyber Suit','Flower Girl','Shadow Ninja','Golden Royal','Crystal Guard','Night Hero','Dino Suit','Ice Princess','Chai Champion','Cricket Rocket','Auto Ace','Dhol Dancer','Desi Ninja','Maharaja','Space Samosa','Monsoon Rider','Street Skater','Festival Hero','Cyber Rickshaw','Kite Master'];
+const skinNames=['Classic Blue Bot','Desi Saffron Runner','Cute Forest Fox','Shadow Ninja','Cyber Neon','Jungle Commando','Pink Star','Space Astronaut','Fire Demon','Ice Wizard','Golden Maharaja King','Rainbow Glitch Bot'];
 function drawSkins(){const el=$('skin-grid');el.textContent='';skinNames.forEach((n,i)=>{const b=document.createElement('button');b.className='skin-choice'+(i===mySkinId?' selected':'');b.textContent=n;b.onclick=()=>{mySkinId=i;myColor=COLS[i%COLS.length];try{localStorage.setItem('fr_skin',String(i));localStorage.setItem('fr_col',String(myColor))}catch(e){}drawSkins();rebuildPlayer()};el.appendChild(b)})}
 drawSkins();$('boy').classList.toggle('selected',myGender==='male');$('girl').classList.toggle('selected',myGender==='female');
 COLS.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c.toString(16).padStart(6,'0');if(c===myColor)i.className='on';i.onclick=()=>{myColor=c;[...$('sw').children].forEach(x=>x.className='');i.className='on';rebuildPlayer()};$('sw').appendChild(i)});
@@ -320,50 +321,102 @@ function makeChar(color,skinId=mySkinId){
  }
  return g
 }
-const characterMixers=new Set();
-const characterModelURL='https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
-const characterPalette=[0xff405f,0xffbd32,0x16c9ff,0x202638,0x9b55ff,0x20c878];
+const FR_SKIN_DEFS=[
+ {id:0,name:'Classic Blue Bot',rarity:'COMMON',color:0x278cff,cost:0,model:'robot',prop:'none'},
+ {id:1,name:'Desi Saffron Runner',rarity:'COMMON',color:0xff8a24,cost:0,model:'soldier',prop:'none'},
+ {id:2,name:'Cute Forest Fox',rarity:'COMMON',color:0xd97732,cost:0,model:'fox',prop:'none'},
+ {id:3,name:'Shadow Ninja',rarity:'RARE',color:0x171923,cost:500,model:'soldier',prop:'ninja'},
+ {id:4,name:'Cyber Neon',rarity:'RARE',color:0x08d9f5,cost:750,model:'robot',prop:'neon'},
+ {id:5,name:'Jungle Commando',rarity:'RARE',color:0x397b3d,cost:1000,model:'soldier',prop:'jetpack'},
+ {id:6,name:'Pink Star',rarity:'RARE',color:0xff65b7,cost:1000,model:'xbot',prop:'glasses'},
+ {id:7,name:'Space Astronaut',rarity:'EPIC',color:0xe9f2ff,cost:2000,model:'robot',prop:'visor'},
+ {id:8,name:'Fire Demon',rarity:'EPIC',color:0xd92d35,cost:2500,model:'xbot',prop:'horns'},
+ {id:9,name:'Ice Wizard',rarity:'EPIC',color:0x69cfff,cost:3500,model:'soldier',prop:'halo'},
+ {id:10,name:'Golden Maharaja King',rarity:'LEGENDARY',color:0xffc52e,cost:5000,model:'xbot',prop:'crown'},
+ {id:11,name:'Rainbow Glitch Bot',rarity:'LEGENDARY',color:0x8d5cff,cost:5000,model:'robot',prop:'rainbow'}
+];
+window.FR_SKIN_DEFS=FR_SKIN_DEFS;
+const characterMixers=new Set(),characterRoots=new Set(),characterGltfCache=new Map();
+const characterModelURLs={
+ robot:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb',
+ soldier:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb',
+ xbot:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Xbot.glb',
+ fox:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb'
+};
 const characterLoader=THREE.GLTFLoader?new THREE.GLTFLoader():null;
 function setCharacterAnimation(root,key){
  const u=root&&root.userData;if(!u||!u.animActions)return;
- const next=u.animActions[key]||u.animActions.idle;if(!next||u.currentAnim===key)return;
+ const next=u.animActions[key]||u.animActions.run||u.animActions.idle;
+ if(!next||u.currentAnim===key)return;
  if(u.currentAction)u.currentAction.fadeOut(.16);
  next.reset().fadeIn(.16).play();u.currentAction=next;u.currentAnim=key;
 }
+function addSkinProps(root,skinId){
+ const skin=FR_SKIN_DEFS[skinId];if(!skin||skin.prop==='none')return;
+ const mat=(color,metal=0,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:.3,emissive,emissiveIntensity:emissive?1.1:0});
+ const gold=mat(0xffd34d,.72),dark=mat(0x171827,.3),red=mat(0xe52d48,.25),cyan=mat(0x00dfff,.35,0x00bfff),white=mat(0xf2f7ff,.25);
+ const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);root.add(o);return o};
+ const cone=(r,h,x,y,z,m,n=8)=>{const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);o.position.set(x,y,z);root.add(o);return o};
+ if(skin.prop==='ninja'){box(.78,.13,.08,0,1.91,.02,red);box(.22,.08,.1,.34,1.88,-.02,red)}
+ if(skin.prop==='neon'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,8,28),cyan);ring.position.set(0,1.7,0);root.add(ring)}
+ if(skin.prop==='jetpack'){box(.52,.58,.3,0,1.22,-.39,dark);[-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,.38,10),gold);t.position.set(s*.2,.91,-.42);root.add(t)})}
+ if(skin.prop==='glasses'){[-1,1].forEach(s=>{const lens=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,7,18),gold);lens.position.set(s*.19,1.88,.34);root.add(lens)});box(.16,.045,.045,0,1.89,.35,dark)}
+ if(skin.prop==='visor'){const visor=new THREE.Mesh(new THREE.SphereGeometry(.38,20,12,0,Math.PI*2,0,Math.PI/2),gold);visor.position.set(0,1.85,.05);visor.scale.set(1,.5,.7);root.add(visor)}
+ if(skin.prop==='horns'){[-1,1].forEach(s=>{const h=cone(.14,.42,s*.29,2.18,.0,red);h.rotation.z=-s*.32})}
+ if(skin.prop==='halo'){const h=new THREE.Mesh(new THREE.TorusGeometry(.42,.055,10,32),gold);h.position.set(0,2.23,0);h.rotation.x=.15;root.add(h)}
+ if(skin.prop==='crown'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.36,.22,7),gold);c.position.set(0,2.08,0);root.add(c);[-1,0,1].forEach(s=>cone(.09,.28,s*.22,2.31,0,gold,5));box(.55,.7,.08,0,1.08,-.32,red)}
+}
+function cloneCharacterScene(gltf){
+ return THREE.SkeletonUtils&&THREE.SkeletonUtils.clone?THREE.SkeletonUtils.clone(gltf.scene):gltf.scene.clone(true);
+}
 function upgradeCharacterToGLB(root,skinId=0){
  if(!characterLoader)return;
- characterLoader.load(characterModelURL,gltf=>{
+ const skin=FR_SKIN_DEFS[Number(skinId)]||FR_SKIN_DEFS[0],modelKey=skin.model;
+ const attach=gltf=>{
   if(!root.parent)return;
-  const model=gltf.scene;
+  const model=cloneCharacterScene(gltf);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-  const scale=1.78/(size.y||1);model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
-  const tint=characterPalette[((Number(skinId)||0)%characterPalette.length+characterPalette.length)%characterPalette.length];
+  const scale=(modelKey==='fox'?1.32:1.78)/(size.y||1);
+  model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
+  const rainbow=[];
   model.traverse(o=>{
    if(!o.isMesh)return;
-   const recolor=m=>{const c=m.clone();const n=(c.name||o.name||'').toLowerCase();
-    if(c.color&&!/eye|glass|teeth|lens|screen/.test(n))c.color.setHex(tint);
-    if(c.emissive&&skinId%6===2)c.emissive.setHex(0x063c68);
-    c.needsUpdate=true;return c};
-   o.material=Array.isArray(o.material)?o.material.map(recolor):recolor(o.material);
+   const tint=m=>{const c=m.clone(),n=((c.name||o.name||'')+'').toLowerCase();
+    if(c.color&&!/eye|glass|teeth|lens|screen/.test(n))c.color.setHex(skin.color);
+    if(skinId===4&&c.emissive)c.emissive.setHex(0x003c4a);
+    c.needsUpdate=true;if(skinId===11&&c.color)rainbow.push(c);return c};
+   o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);
    o.castShadow=true;o.receiveShadow=true;
   });
-  const attachedLabels=root.children.filter(child=>child.isSprite);
+  const labels=root.children.filter(child=>child.isSprite);
   while(root.children.length)root.remove(root.children[0]);
-  root.add(model);attachedLabels.forEach(labelSprite=>root.add(labelSprite));
-  // Keep legacy animation hooks safe while the GLB's own skeleton drives the visible body.
+  root.add(model);labels.forEach(s=>root.add(s));addSkinProps(root,Number(skinId));
   root.legL=root.legR=root.armL=root.armR=root.body=root.head=new THREE.Group();
   const mixer=new THREE.AnimationMixer(model),actions={};
-  const findClip=names=>gltf.animations.find(a=>names.includes(a.name.toLowerCase()));
-  const clips={idle:['idle'],run:['running','run'],jump:['jump'],dance:['dance']};
-  Object.entries(clips).forEach(([key,names])=>{const clip=findClip(names);if(clip){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions[key]=a}});
-  if(!actions.idle&&gltf.animations[0])actions.idle=mixer.clipAction(gltf.animations[0]);
+  const clips=gltf.animations||[];
+  const find=(names)=>clips.find(c=>names.some(n=>c.name.toLowerCase().includes(n)));
+  const map=modelKey==='robot'?{idle:['idle'],run:['running','run','walking'],jump:['jump'],dance:['dance']}:
+    modelKey==='soldier'?{idle:['idle'],run:['run','walk'],jump:['walk'],dance:['walk']}:
+    modelKey==='xbot'?{idle:['idle'],run:['run','walk'],jump:['walk'],dance:['agree','headshake','walk']}:
+    {idle:['survey'],run:['run','walk'],jump:['run','walk'],dance:['survey','walk']};
+  Object.entries(map).forEach(([key,names])=>{const clip=find(names);if(clip){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions[key]=a}});
+  if(!actions.idle&&clips[0])actions.idle=mixer.clipAction(clips[0]);
+  if(!actions.run)actions.run=actions.idle;if(!actions.jump)actions.jump=actions.run;if(!actions.dance)actions.dance=actions.idle;
   root.userData.isAnimatedGLB=true;root.userData.animActions=actions;root.userData.mixer=mixer;
-  root.userData.currentAnim=null;root.userData.currentAction=null;
-  characterMixers.add(mixer);setCharacterAnimation(root,'idle');
- },undefined,error=>console.warn('FALL RUSH character model could not load; using built-in fallback.',error));
+  root.userData.currentAnim=null;root.userData.currentAction=null;root.userData.rainbowMaterials=rainbow;root.userData.skinId=Number(skinId);
+  characterMixers.add(mixer);characterRoots.add(root);setCharacterAnimation(root,'idle');
+ };
+ const cached=characterGltfCache.get(modelKey);
+ if(cached){attach(cached);return}
+ characterLoader.load(characterModelURLs[modelKey],gltf=>{characterGltfCache.set(modelKey,gltf);attach(gltf)},undefined,error=>console.warn('FALL RUSH model load failed for '+modelKey+'; using fallback.',error));
+}
+function updateCharacterCosmetics(time){
+ for(const root of characterRoots){if(!root.parent){if(root.userData.mixer)characterMixers.delete(root.userData.mixer);characterRoots.delete(root);continue}
+  const mats=root.userData.rainbowMaterials||[];mats.forEach((m,i)=>m.color.setHSL((time*.13+i*.035)%1,.88,.56));
+ }
 }
 let me=makeChar(myColor,mySkinId);scene.add(me);upgradeCharacterToGLB(me,mySkinId);
-function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();if(me.userData.mixer)characterMixers.delete(me.userData.mixer);scene.remove(me);me=makeChar(myColor,mySkinId);me.position.copy(p);me.rotation.y=r;scene.add(me);upgradeCharacterToGLB(me,mySkinId)}
+function rebuildPlayer(){const r=me.rotation.y,p=me.position.clone();if(me.userData.mixer)characterMixers.delete(me.userData.mixer);characterRoots.delete(me);scene.remove(me);me=makeChar(myColor,mySkinId);me.position.copy(p);me.rotation.y=r;scene.add(me);upgradeCharacterToGLB(me,mySkinId)}
 /* ---------- state ---------- */
 const P=new THREE.Vector3(),V=new THREE.Vector3();
 let state='menu',t=0,raceT=0,yaw=0,pitch=.42,cp=0,standing=null,grounded=false,coyote=0,jbuf=0,stun=0,phase=0,wasAir=false,ot=0,runId=0;
@@ -423,10 +476,10 @@ let ws=null,myId=null,room=null,online=false,deadline=0,sx=0,lastSend=0,lastRx=0
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 function setErr(m){$('err').textContent=m||'';$('lerr').textContent=m||''}
 function net(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function prof(){myName=$('name').value.trim()||'Player';try{localStorage.setItem('fr_name',myName);localStorage.setItem('fr_col',myColor);localStorage.setItem('fr_skin',String(mySkinId));localStorage.setItem('fr_gender',myGender)}catch(e){}return{name:myName,color:myColor}}
+function prof(){myName=$('name').value.trim()||'Player';try{localStorage.setItem('fr_name',myName);localStorage.setItem('fr_col',myColor);localStorage.setItem('fr_skin',String(mySkinId));localStorage.setItem('fr_gender',myGender)}catch(e){}return{name:myName,color:myColor,skinId:mySkinId}}
 function label(n){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='900 34px sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#2b1b5a';x.strokeText(n,128,44);x.fillStyle='#fff';x.fillText(n,128,44);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(3,.75,1);s.position.y=2.5;s.renderOrder=9;return s}
-function addRemote(p){const g=makeChar(p.color);g.add(label(p.name));g.visible=false;scene.add(g);upgradeCharacterToGLB(g,Math.max(0,COLS.indexOf(p.color)));remotes.set(p.id,{g,tx:0,ty:0,tz:0,r:0,vx:0,vz:0,gr:1,st:0,ph:0,t:0,init:false})}
+function addRemote(p){const g=makeChar(p.color,p.skinId||0);g.add(label(p.name));g.visible=false;scene.add(g);upgradeCharacterToGLB(g,Math.max(0,Math.min(11,Number(p.skinId)||0)));remotes.set(p.id,{g,tx:0,ty:0,tz:0,r:0,vx:0,vz:0,gr:1,st:0,ph:0,t:0,init:false})}
 function syncRemotes(){const ids=new Set(room.players.filter(p=>p.on).map(p=>p.id));for(const [id,r] of remotes)if(!ids.has(id)){scene.remove(r.g);remotes.delete(id)}
 for(const p of room.players)if(p.on&&p.id!==myId&&!remotes.has(p.id))addRemote(p);
 const i=room.players.findIndex(p=>p.id===myId);sx=Math.max(-5,Math.min(5,(i-(room.players.length-1)/2)*1.1))}
@@ -466,7 +519,7 @@ if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').
 else $('tolobby').classList.remove('hide');
 $('end').classList.remove('hide');if(rk[0]&&rk[0].time!=null)SFX.win();
 const mine=rk.findIndex(r=>r.id===myId);if(mine>=0&&rk[mine].time!=null&&level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}}
-function leaveOnline(msg){clearTimeout(reqTimer);net({t:'leave'});online=false;room=null;deadline=0;myId=null;for(const r of remotes.values())scene.remove(r.g);remotes.clear();sx=0;runId++;state='menu';
+function leaveOnline(msg){clearTimeout(reqTimer);net({t:'leave'});online=false;room=null;deadline=0;myId=null;for(const r of remotes.values()){if(r.g.userData.mixer)characterMixers.delete(r.g.userData.mixer);characterRoots.delete(r.g);scene.remove(r.g)}remotes.clear();sx=0;runId++;state='menu';
 ['lobby','end'].forEach(i=>$(i).classList.add('hide'));showHud(false);$('menu').classList.remove('hide');$('big').textContent='';setErr(msg);cp=0;respawn(false);drawLv($('lv'),unlocked,level,pickSolo)}
 function onMsg(m){switch(m.t){
 case 'hello':myId=m.id;break;
@@ -502,7 +555,7 @@ $('copy').onclick=()=>{const u=location.origin+location.pathname+'?room='+room.c
 if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy invite link',1500)},()=>{});else if(navigator.share)navigator.share({url:u}).catch(()=>{})};
 /* ---------- loop ---------- */
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const fd=Math.min(.1,Math.max(0,(now-last)/1000));last=now;const n=Math.ceil(fd*120-1e-6);for(let k=0;k<n;k++)sim(fd/n);updRemotes(fd);for(const mixer of characterMixers)mixer.update(fd);sendState();if(window.frUpdateParticles)window.frUpdateParticles(fd);render()}
+function frame(now){requestAnimationFrame(frame);const fd=Math.min(.1,Math.max(0,(now-last)/1000));last=now;const n=Math.ceil(fd*120-1e-6);for(let k=0;k<n;k++)sim(fd/n);updRemotes(fd);for(const mixer of characterMixers)mixer.update(fd);updateCharacterCosmetics(now/1000);sendState();if(window.frUpdateParticles)window.frUpdateParticles(fd);render()}
 function sim(dt){t+=dt;ot+=dt;
 for(const p of plats){p.prev.copy(p.m.position);p.upd&&p.upd(p,ot);p.dl.subVectors(p.m.position,p.prev)}
 for(const o of obs)o.upd&&o.upd(o,ot);
@@ -548,5 +601,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=11").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=12").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
