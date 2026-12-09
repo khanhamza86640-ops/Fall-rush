@@ -167,26 +167,36 @@ sweep:(n,sp)=>{const d=n*8+4;plat(0,0,Z-d/2,10,1,d,0xffc928);for(let i=0;i<n;i++
 spin:(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,24,1,d,0xff8fab);for(let i=0;i<n;i++){const z=Z-9-i*12,s=i%2?-1:1;const post=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,3,12),mat(0xffffff));post.position.set(0,1.5,z);world.add(post);
 wall(0,.75,z,7,.55,.4,s>0?0xff4f6d:0xffc928,(o,t)=>o.m.rotation.y=t*1.7*sp*s,true)}Z-=d},
 swing:(n,sp)=>{const d=n*9+4;plat(0,0,Z-d/2,12,1,d,0xb072ff);for(let i=0;i<n;i++)wall(0,1.6,Z-5-i*9,1.2,1,.6,COLS[(i+4)%7],(o,t)=>{const a=Math.sin(t*1.8*sp+i*1.7);o.m.position.x=a*5;o.m.position.y=2.4-Math.cos(a)*1.3});Z-=d}
+
+SEG.hammer=(n,sp)=>{const d=n*13+8;plat(0,0,Z-d/2,18,1,d,0x52d9ff);for(let i=0;i<n;i++){const z=Z-8-i*13;wall(0,2.2,z,6.5,.48,.7,0xffc928,(o,t)=>o.m.rotation.y=t*sp*1.6,true);wall(0,1.2,z-4,1.1,1.2,.7,0xff4f9a,(o,t)=>o.m.position.x=Math.sin(t*1.3+i)*4,true)}Z-=d},
+SEG.pushwall=(n,sp)=>{const d=n*12+5;plat(0,0,Z-d/2,16,1,d,0x48d7bc);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*12,5.5,1.5,.65,0x7c55ff,(o,t)=>o.m.position.x=Math.sin(t*sp+i*1.8)*5,true);Z-=d},
+SEG.hex=(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexTouch=0;p.upd=q=>{if(q.gone)return;if(Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){if(!q.hexTouch)q.hexTouch=ot||.001;if(ot-q.hexTouch>1){q.gone=true;q.m.visible=false}}}}Z-=d},
+SEG.snow=(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,13,1,d,0x8deaff);for(let i=0;i<n;i++){const z=Z-8-i*12,m=new THREE.Mesh(new THREE.SphereGeometry(1.65,18,14),mat(0xf5fdff));m.position.set(i%2?3:-3,1.65,z);world.add(m);obs.push({m,hx:1.65,hy:1.65,hz:1.65,knock:12,upd:(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*3.5;o.m.position.z=z+Math.sin(t*sp*.7+i)*2}})}Z-=d},
+SEG.tramp=n=>{const d=n*9+5;plat(0,0,Z-d/2,12,1,d,0x5adfff);for(let i=0;i<n;i++){const p=plat(i%2?2:-2,0,Z-6-i*9,4,1,4,0xff4fd8);p.boost=true}Z-=d},
+SEG.laser=(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,14,1,d,0x20204f);for(let i=0;i<n;i++)wall(0,1.1,Z-7-i*11,6,.18,.22,0xff285f,(o,t)=>o.m.rotation.z=Math.sin(t*sp+i)*.9,true);Z-=d},
+SEG.pendulum=(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,13,1,d,0x3c8b47);for(let i=0;i<n;i++)wall(0,2.4,Z-7-i*11,1.1,1.1,1.1,0xff9b28,(o,t)=>{const a=Math.sin(t*sp+i*1.8);o.m.position.x=a*4.5;o.m.position.y=2.4+Math.abs(a)*.6},true);Z-=d},
+SEG.fire=(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,14,1,d,0xff7a28);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*10,1.1,1.1,1.1,0xff3b20,(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*4;o.m.position.y=1.7+Math.sin(t*3+i)*.8},true);Z-=d},
+SEG.boost=n=>{const d=n*8+5;plat(0,0,Z-d/2,12,1,d,0xffc928);for(let i=0;i<n;i++){const p=plat(0,.05,Z-5-i*8,5,.3,3,0x40ffb5);p.boost=true}Z-=d},
+SEG.bounce=(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,15,1,d,0x8c65ff);for(let i=0;i<n;i++)wall(0,1.8,Z-7-i*10,1.35,1.35,1.35,0xff5ba8,(o,t)=>o.m.position.x=Math.sin(t*sp+i*2)*4,true);Z-=d}
+
 };
 const LV=[
-{n:'Candy Start',sky:0x7ad7ff,goo:0xff6bb5,s:[['hop',3,1,2],['flat',6],['cp'],['sweep',2,1],['flat',4],['cp'],['spin',1,1],['flat',6]]},
-{n:'Bouncy Hills',sky:0xffd1a1,goo:0xff7b54,s:[['rise',4,1],['flat',6],['sweep',3,1.1],['cp'],['hop',4,1.1,2.5],['flat',4],['cp'],['steps',5,3,5,4],['flat',6]]},
-{n:'Spin Cycle',sky:0xb9a2ff,goo:0x7a5cff,s:[['spin',2,1.2],['flat',4],['cp'],['bridge',14,2.6],['flat',4],['cp'],['swing',3,1],['flat',6],['cp'],['hop',4,1.3,3]]},
-{n:'Hammer Time',sky:0x9be8c0,goo:0x2bb673,s:[['swing',3,1.2],['flat',4],['cp'],['slide',4,1],['flat',5],['cp'],['sweep',4,1.3],['bridge',12,2.4],['flat',6]]},
-{n:'Sky Highway',sky:0x6fb1ff,goo:0x3d6bff,s:[['bridge',16,2.4],['steps',6,3.5,4,3.5],['cp'],['rise',5,1.4],['slide',4,1.2],['cp'],['spin',2,1.5],['flat',4],['cp'],['hop',5,1.4,3]]},
-{n:'Chaos Factory',sky:0xffe27a,goo:0xff9a3c,s:[['sweep',4,1.5],['flat',4],['cp'],['swing',4,1.4],['bridge',12,2.2],['cp'],['hop',5,1.6,3.5],['flat',4],['cp'],['spin',3,1.7],['slide',4,1.5],['flat',6]]},
-{n:'Thin Ice',sky:0xc6f1ff,goo:0x4cc9f0,s:[['steps',6,4,3.5,3],['cp'],['bridge',18,2],['slide',5,1.6],['cp'],['swing',4,1.7],['rise',5,1.8],['cp'],['spin',3,1.9],['bridge',10,1.8],['flat',6]]},
-{n:'Grand Finale',sky:0xff9ecb,goo:0xa3185a,s:[['spin',3,2],['flat',3],['cp'],['hop',6,1.9,3.5],['swing',5,1.9],['cp'],['slide',5,1.8],['bridge',16,1.8],['sweep',5,2],['cp'],['rise',6,2],['steps',4,4,3.5,3],['spin',3,2.3],['flat',6]]}
-];
+{n:'Sky Block Dash',sky:0x64d8ff,goo:0x8a6cff,s:[['flat',7,16],['hammer',3,1.2],['cp'],['pushwall',3,1.3],['steps',5,2.5,5,3],['hammer',3,1.7],['flat',8]]},
+{n:'Lava Hex-A-Gone',sky:0x3c1734,goo:0xff2c16,s:[['flat',5,14],['hex',5],['cp'],['hex',6],['steps',4,2,4,3],['hex',5],['flat',6]]},
+{n:'Arctic Ice Slide',sky:0x9deaff,goo:0x237bc9,s:[['flat',7,13],['snow',4,1.4],['cp'],['slide',5,1.8],['tramp',4],['snow',4,1.8],['flat',7]]},
+{n:'Cyber Neon Laser Arena',sky:0x100d35,goo:0x21145d,s:[['flat',6,14],['laser',4,1.8],['cp'],['sweep',4,1.7],['laser',5,2.2],['pushwall',3,2],['flat',7]]},
+{n:'Desi Temple Jungle Rush',sky:0xffb56b,goo:0x276b35,s:[['flat',6,14],['pendulum',4,1.6],['cp'],['fire',4,1.8],['bridge',14,2.5],['pendulum',4,2],['flat',7]]},
+{n:'Final Crown Mountain',sky:0xffd77b,goo:0x8b3d68,s:[['flat',7,14],['boost',4],['cp'],['bounce',4,1.7],['steps',6,2.5,5,3],['boost',3],['bounce',4,2.2],['rise',5,1.7],['flat',8]]}
+]
 let level=1,unlocked=1;try{unlocked=Math.max(1,Math.min(LV.length,+localStorage.getItem('fr_unlocked')||1))}catch(e){}
 function saveUnlocked(){try{localStorage.setItem('fr_unlocked',unlocked)}catch(e){}}
 function build(n){
 if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 world=new THREE.Group();scene.add(world);plats.length=0;obs.length=0;ci=n;
-const L=LV[n-1];scene.background.set(L.sky);scene.fog.color.set(L.sky);
+const L=LV[n-1];scene.background.set(L.sky);scene.fog.color.set(L.sky);$('lvl').textContent='LEVEL '+n+' · '+L.n.toUpperCase();
 CPS=[{x:0,z:0}];plat(0,0,0,16,1,20,0x3ddc97);Z=-10;
 for(const s of L.s)SEG[s[0]](...s.slice(1));
-plat(0,0,Z-7,14,1,14,0xffc928);FIN=Z-3.5;
+plat(0,0,Z-7,14,1,14,0xffc928);FIN=Z-3.5;if(n===6){const crown=new THREE.Group(),gold=mat(0xffd52e);for(let k=0;k<5;k++){const q=new THREE.Mesh(new THREE.ConeGeometry(.42,1.35,5),gold);q.position.set((k-2)*.72,2.1,0);crown.add(q)}const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.22,10,32),gold);ring.rotation.x=Math.PI/2;ring.position.y=1.45;crown.add(ring);crown.position.set(0,2,FIN);world.add(crown)}
 {const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#ff3d8b';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='900 44px sans-serif';x.textAlign='center';x.fillText('FINISH',128,48);
 const b=new THREE.Mesh(new THREE.BoxGeometry(12,3,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));b.position.set(0,6.5,Z-3);world.add(b);
 [-6,6].forEach(px=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,7,10),mat(0xffffff));p.position.set(px,3.5,Z-3);world.add(p)})}
@@ -436,7 +446,7 @@ if(online){net({t:'fin'});$('big').textContent='FINISH!';setTimeout(()=>{if(stat
 if(level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}
 $('big').textContent='FINISH!';toast('Level '+level+' complete · '+raceT.toFixed(2)+'s');
 const id=++runId;setTimeout(()=>{if(state!=='done'||online||id!==runId)return;$('big').textContent='';
-if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You beat all '+LV.length+' levels!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
+if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You conquered all 6 maps and claimed the crown!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
 async function requestLandscape(){const el=document.documentElement;try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable; installed app mode may be required for orientation lock:',e)}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}return !!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'))}
 /* Re-assert landscape after fullscreen, app resume, and every return to a menu. */
 let frOrientationBusy=false;async function keepLandscape(){if(frOrientationBusy)return;frOrientationBusy=true;try{await requestLandscape()}finally{frOrientationBusy=false}}
@@ -573,8 +583,8 @@ coyote=grounded?.15:coyote-dt;jbuf-=dt;
 if(run&&jbuf>0&&coyote>0&&stun<=0){V.y=12.5;jbuf=0;coyote=0;grounded=false;SFX.jump()}
 V.y=Math.max(-45,V.y-(V.y<0?44:30)*dt);P.addScaledVector(V,dt);const py=P.y-V.y*dt;
 grounded=false;let g=null,gt=-1e9;
-for(const p of plats){const top=p.m.position.y+p.h/2;if(Math.abs(P.x-p.m.position.x)<=p.w/2+.35&&Math.abs(P.z-p.m.position.z)<=p.d/2+.35&&py>=top-p.dl.y-.12&&P.y<=top+.02&&top>gt){gt=top;g=p}}
-if(g){P.y=gt;V.y=0;grounded=true;standing=g;if(wasAir){SFX.land();wasAir=false}}else{wasAir=true;standing=null}
+for(const p of plats){if(p.gone)continue;const top=p.m.position.y+p.h/2;if(Math.abs(P.x-p.m.position.x)<=p.w/2+.35&&Math.abs(P.z-p.m.position.z)<=p.d/2+.35&&py>=top-p.dl.y-.12&&P.y<=top+.02&&top>gt){gt=top;g=p}}
+if(g){P.y=gt;V.y=g.boost?17:0;grounded=!g.boost;standing=g;if(g.boost){SFX.jump();wasAir=true}else if(wasAir){SFX.land();wasAir=false}}else{wasAir=true;standing=null}
 for(const o of obs){const dx=P.x-o.m.position.x,dz=P.z-o.m.position.z,r=o.m.rotation.y,cr=Math.cos(r),sr=Math.sin(r);
 if(P.y>o.m.position.y+o.hy||P.y+1.6<o.m.position.y-o.hy)continue;
 const lx_=dx*cr-dz*sr,lz_=dx*sr+dz*cr,rad=.45,px=o.hx+rad-Math.abs(lx_),pz=o.hz+rad-Math.abs(lz_);
@@ -601,5 +611,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.3:yaw;cam.position.set(tx+Math.sin(a)*cp_*d,ty+Math.sin(pitch)*d,tz+Math.cos(a)*cp_*d);cam.lookAt(tx,ty,tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTo(100,'Ready!');setTimeout(()=>$('splash').classList.add('hide'),350)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=12").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=13").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
