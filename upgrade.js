@@ -69,6 +69,8 @@ function nav(){const host=document.querySelector('#menu');if(!host||document.get
 function init(){css();buildPanel();nav();updateWallet()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.frAwardRace=award;
+window.frOpenCollection=()=>{filter='all';open('skins')};
+window.frOpenDailySpin=()=>open('daily');
 
 /* Use the procedural character meshes defined in index.html. */
 try{
@@ -380,10 +382,9 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  byId('fr-player-name').addEventListener('input',e=>{byId('name').value=e.target.value});
  byId('fr-settings').addEventListener('click',()=>openModal('fr-settings-modal'));
  byId('fr-sound-toggle').addEventListener('click',()=>{byId('mute').click();byId('fr-sound-toggle').textContent=byId('mute').textContent==='🔇'?'🔇 SOUND OFF':'🔊 SOUND ON'});
- function openCollection(page){const panel=byId('fr-panel');if(!panel)return;panel.classList.add('open');const title=byId('fr-title');if(title)title.textContent=page==='shop'?'CHARACTER SHOP':'CHARACTER COLLECTION';const tabs=byId('fr-tabs');if(tabs)tabs.innerHTML='';const content=byId('fr-content');if(content){content.innerHTML='';}if(typeof window.frOpenCollection==='function')window.frOpenCollection(page)}
- byId('fr-customize').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelector('[data-p="skins"]');if(b)b.click()});
- byId('fr-shop').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelectorAll('button[data-p="skins"]')[1];if(b)b.click()});
- byId('fr-spin').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelector('[data-p="daily"]');if(b)b.click()});
+ byId('fr-customize').addEventListener('click',()=>{if(typeof window.frOpenCollection==='function')window.frOpenCollection()});
+ byId('fr-shop').addEventListener('click',()=>{if(typeof window.frOpenCollection==='function')window.frOpenCollection()});
+ byId('fr-spin').addEventListener('click',()=>{if(typeof window.frOpenDailySpin==='function')window.frOpenDailySpin()});
  byId('fr-tournaments-open').addEventListener('click',()=>{const b=byId('fr-tournaments');if(b)b.click()});
  byId('fr-play-solo').addEventListener('click',()=>{byId('fr-mode-status').textContent='Starting solo race…';byId('play').click()});
  byId('fr-play-quick').addEventListener('click',()=>{byId('quick').click()});
