@@ -446,7 +446,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepLandsc
 window.addEventListener('pageshow',()=>keepLandscape());
 window.addEventListener('orientationchange',()=>{if(!screen.orientation?.type?.startsWith('landscape'))keepLandscape()});
 $('splash').addEventListener('pointerdown',()=>{requestLandscape();startLoadingMusic()},{once:true});document.addEventListener('pointerdown',()=>{if(!$('splash').classList.contains('hide'))startLoadingMusic()},{once:true}); 
-$('play').onclick=()=>{requestLandscape();clearTimeout(quickFallbackTimer);clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;if(ws&&ws.readyState===1&&online){try{ws.send(JSON.stringify({t:'leave'}))}catch(e){}}online=false;room=null;setLocalBots(false);prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
+$('play').onclick=()=>{requestLandscape();clearTimeout(quickFallbackTimer);clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;if(ws&&ws.readyState===1&&online){try{ws.send(JSON.stringify({t:'leave'}))}catch(e){}}online=false;room=null;setLocalBots(true);prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
 $('again').onclick=async()=>{await requestLandscape();setLevel(1);startRace()};
 $('tomenu').onclick=async()=>{await requestLandscape();if(online)return leaveOnline();runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('lobby-screen').classList.remove('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
@@ -471,7 +471,7 @@ R.domElement.addEventListener('pointercancel',()=>lid=null);
 const FALLBACK_SERVER='wss://fall-rush-server.onrender.com';
 const SERVER=(()=>{const o=new URLSearchParams(location.search).get('server');if(o&&/^wss?:\/\/[^\s]+$/i.test(o))return o;
 const web=(location.protocol==='http:'||location.protocol==='https:')&&location.host&&!/github\.io$/i.test(location.hostname);
-return web?(location.protocol==='https:'?'wss://':'ws://')+location.host:FALLBACK_SERVER})();
+return FALLBACK_SERVER})();
 let ws=null,myId=null,room=null,online=false,deadline=0,sx=0,lastSend=0,lastRx=0;const remotes=new Map();
 {const pr=new URLSearchParams(location.search).get('room');if(pr)$('code').value=pr.replace(/\D/g,'').slice(0,6)}
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -628,5 +628,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.18:yaw;const target=new THREE.Vector3(tx+Math.sin(a)*cp_*d,ty+(state==='menu'?1.05:Math.sin(pitch)*d),tz+Math.cos(a)*cp_*d);cam.position.lerp(target,state==='menu'?.12:.2);cam.lookAt(tx,ty+(state==='menu'?.8:0),tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTicker=setInterval(()=>{if(loadValue<97)loadTo(Math.min(97,loadValue+1.1),['Loading obstacles...','Waking up racers...','Polishing crowns...','Setting the podium...','Almost ready!'][Math.floor(loadValue/20)%5])},55);setTimeout(()=>{splashComplete=true;if(loadTicker)clearInterval(loadTicker);stopLoadingMusic();loadTo(100,'Ready! Let the race begin!');SFX.cp();setTimeout(()=>$('splash').classList.add('hide'),500)},1900)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=18").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=19").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
