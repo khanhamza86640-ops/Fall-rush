@@ -1,6 +1,7 @@
 'use strict';
 /* FALL RUSH multiplayer server (Node + ws). Lightweight, in-memory, single instance. */
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
@@ -111,7 +112,7 @@ const pushRoom = r => bcast(r, roomInfo(r));
 
 function genCode() {
   for (let i = 0; i < 100; i++) {
-    const c = String(Math.floor(100000 + Math.random() * 900000));
+    const c = String(crypto.randomInt(100000, 1000000));
     if (!rooms.has(c)) return c;
   }
   return null;
