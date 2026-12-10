@@ -1,13 +1,13 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "FALL RUSH",
   "short_name": "FALL RUSH",
   "description": "Run, jump, dodge and win in FALL RUSH.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#2b1b5a",
   "theme_color": "#2b1b5a",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
