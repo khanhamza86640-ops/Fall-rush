@@ -317,7 +317,7 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  const menu=document.getElementById('menu');
  if(!menu||document.getElementById('fr-modern-lobby'))return;
  const style=document.createElement('style');style.id='fr-modern-lobby-style';
- style.textContent=\`
+ style.textContent=`
  #menu{background:radial-gradient(ellipse at 52% 42%,#4a72e833 0,transparent 43%),linear-gradient(135deg,#10174db0,#43218d55 55%,#17134db0)!important}
  #menu>.home-card,#menu>#fr-nav{display:none!important}
  #fr-modern-lobby{position:absolute;inset:0;z-index:18;pointer-events:none;color:#fff;font-family:Trebuchet MS,system-ui,sans-serif}
@@ -352,10 +352,10 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  @media(max-width:700px){.fr-top-profile{min-width:0;width:clamp(140px,30vw,195px);padding:6px}.fr-avatar-badge{width:31px;height:31px;font-size:17px}.fr-profile-copy input{max-width:88px;font-size:11px}.fr-wallet-top{gap:4px}.fr-wallet-pill{min-width:0;padding:6px;font-size:10px}.fr-side-nav{width:clamp(88px,19vw,110px);gap:5px}.fr-side-nav button{min-height:34px;padding:5px;font-size:9px}.fr-mode-area{width:min(61vw,460px);gap:5px}.fr-mode{min-height:59px;padding:6px 4px;border-radius:12px}.fr-mode strong{font-size:clamp(9px,1.9vw,12px)}.fr-mode small{font-size:7px}}
  @media(orientation:portrait){.fr-top-profile{top:8px;left:7px;width:46vw}.fr-wallet-top{top:8px;right:7px;flex-direction:column}.fr-side-nav{left:7px;top:48%;width:105px}.fr-mode-area{right:7px;bottom:10px;width:calc(100vw - 125px);grid-template-columns:1fr;gap:4px}.fr-mode{min-height:45px;padding:5px 8px}.fr-mode small{margin-top:2px}#fr-mode-status{right:7px;bottom:165px;width:calc(100vw - 130px)}}
  @media(max-height:430px) and (orientation:landscape){.fr-side-nav{gap:3px}.fr-side-nav button{min-height:29px;padding:4px}.fr-mode-area{bottom:7px}.fr-mode{min-height:52px;padding:5px}.fr-mode small{font-size:7px}#fr-mode-status{bottom:65px}}
- \`;
+ `;
  document.head.appendChild(style);
  const root=document.createElement('div');root.id='fr-modern-lobby';
- root.innerHTML=\`
+ root.innerHTML=`
   <div class="fr-top-profile"><div class="fr-avatar-badge">👑</div><div class="fr-profile-copy"><small>PLAYER PROFILE · <span id="fr-player-level">LEVEL 1</span></small><input id="fr-player-name" maxlength="12" placeholder="Your name"></div><button class="fr-settings" id="fr-settings">⚙</button></div>
   <div class="fr-wallet-top"><div class="fr-wallet-pill">🪙 <span id="fr-coins">1,250</span></div><div class="fr-wallet-pill gems">💎 <span id="fr-gems">30</span></div></div>
   <nav class="fr-side-nav"><button id="fr-customize">🎨 CUSTOMIZE</button><button id="fr-shop">🛍️ SHOP</button><button id="fr-spin">🎡 LUCKY SPIN</button><button id="fr-tournaments-open">🏆 TOURNAMENTS</button></nav>
@@ -367,7 +367,7 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
   </div>
   <div class="fr-modal" id="fr-friends-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>👥 PLAY WITH FRIENDS</h2><button class="fr-modal-close" data-close="fr-friends-modal">✕</button></div><p>Only friends with this exact 6-digit code can join. The host chooses when to start.</p><button class="fr-modal-action" id="fr-create-room">＋ CREATE ROOM</button><button class="fr-modal-action secondary" id="fr-open-join">🔑 JOIN WITH CODE</button><div id="fr-join-area" class="hide"><input id="fr-room-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-DIGIT CODE"><button class="fr-modal-action secondary" id="fr-join-room">JOIN ROOM</button><div class="fr-modal-error" id="fr-room-error"></div></div></div></div>
   <div class="fr-modal" id="fr-settings-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>⚙ SETTINGS</h2><button class="fr-modal-close" data-close="fr-settings-modal">✕</button></div><p>Game settings</p><button class="fr-modal-action secondary" id="fr-sound-toggle">🔊 SOUND ON / OFF</button><p>Fullscreen and landscape are attempted after your first tap. Some mobile browsers may require manual rotation.</p></div></div>
- \`;
+ `;
  menu.appendChild(root);
  const byId=id=>document.getElementById(id),oldNav=byId('fr-nav');
  const openModal=id=>{const el=byId(id);if(el)el.classList.add('open')},closeModal=id=>{const el=byId(id);if(el)el.classList.remove('open')};
