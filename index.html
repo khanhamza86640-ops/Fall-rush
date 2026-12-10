@@ -167,7 +167,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
 if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m.textContent='3D engine failed to load. Check internet and reload.';const p=document.getElementById('loadpct');if(p)p.textContent='ERROR';throw new Error('THREE failed to load')}
 const $=id=>document.getElementById(id);
 let frOrientationAttempted=false;
-function frTryLandscape(){if(frOrientationAttempted)return;frOrientationAttempted=true;try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+async function frTryLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}frOrientationAttempted=!!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'));}
 window.addEventListener('pointerdown',frTryLandscape,{once:true,passive:true});
 let loadValue=0,splashDone=false,splashComplete=false,loadTicker=null;
 function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value));if($('loadfill'))$('loadfill').style.width=loadValue+'%';if($('loadpct'))$('loadpct').textContent=Math.round(loadValue)+'%';if(message&&$('loadmsg'))$('loadmsg').textContent=message}
@@ -446,7 +446,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepLandsc
 window.addEventListener('pageshow',()=>keepLandscape());
 window.addEventListener('orientationchange',()=>{if(!screen.orientation?.type?.startsWith('landscape'))keepLandscape()});
 $('splash').addEventListener('pointerdown',()=>{requestLandscape();startLoadingMusic()},{once:true});document.addEventListener('pointerdown',()=>{if(!$('splash').classList.contains('hide'))startLoadingMusic()},{once:true}); 
-$('play').onclick=()=>{requestLandscape();clearTimeout(quickFallbackTimer);clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;if(ws&&ws.readyState===1&&online){try{ws.send(JSON.stringify({t:'leave'}))}catch(e){}}online=false;room=null;setLocalBots(true);prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
+$('play').onclick=()=>{requestLandscape();clearTimeout(quickFallbackTimer);clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;if(ws&&ws.readyState===1&&online){try{ws.send(JSON.stringify({t:'leave'}))}catch(e){}}online=false;room=null;setLocalBots(false);prof();snd(1,.01);setLevel(Math.min(level,unlocked));$('again').textContent='Race again';startRace()};
 $('again').onclick=async()=>{await requestLandscape();setLevel(1);startRace()};
 $('tomenu').onclick=async()=>{await requestLandscape();if(online)return leaveOnline();setLocalBots(false);runId++;state='menu';cp=0;respawn(false);$('big').textContent='';$('end').classList.add('hide');$('lobby-screen').classList.remove('hide');$('menu').classList.remove('hide');showHud(false);drawLv($('lv'),unlocked,level,pickSolo)};
 /* ---------- input ---------- */
