@@ -699,5 +699,5 @@ function render(){if(state==='preview'){const progress=Math.max(0,Math.min(1,(pe
 const a=state==='menu'?t*.18:yaw;const target=new THREE.Vector3(tx+Math.sin(a)*cp_*d,ty+(state==='menu'?1.05:Math.sin(pitch)*d),tz+Math.cos(a)*cp_*d);cam.position.lerp(target,state==='menu'?.12:.2);cam.lookAt(tx,ty+(state==='menu'?.8:0),tz)}
 R.render(scene,cam);if(!splashDone){splashDone=true;loadTicker=setInterval(()=>{if(loadValue<97)loadTo(Math.min(97,loadValue+1.1),['Loading obstacles...','Waking up racers...','Polishing crowns...','Setting the podium...','Almost ready!'][Math.floor(loadValue/20)%5])},55);setTimeout(()=>{splashComplete=true;if(loadTicker)clearInterval(loadTicker);stopLoadingMusic();loadTo(100,'Ready! Let the race begin!');SFX.cp();setTimeout(()=>$('splash').classList.add('hide'),500)},1900)}}
 setLevel(Math.min(unlocked,level));respawn(false);loadTo(88,'Preparing your first level...');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=15").catch(()=>{}))}</script><script src="/upgrade.js"></script>
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=16").catch(()=>{}))}</script><script src="/upgrade.js"></script>
 </body></html>
