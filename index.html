@@ -548,29 +548,14 @@ function sendState(){if(!online||!ws||ws.readyState!==1||(state!=='race'&&state!
 ws.send(JSON.stringify({t:'s',x:q(P.x),y:q(P.y),z:q(P.z),r:q(me.rotation.y),vx:q(V.x),vz:q(V.z),g:grounded?1:0,st:stun>0?1:0}))}
 let quickFallbackTimer=0,localBotMode=false,localBots=[];
 function setLocalBots(on){
- localBotMode=!!on;
+ localBotMode=false;
  for(const b of localBots){if(b.userData.mixer)characterMixers.delete(b.userData.mixer);scene.remove(b)}
  localBots=[];
- if(!on)return;
- const colors=[0xff5b8c,0x45d9ff,0xffc928];
- for(let i=0;i<3;i++){const g=makeChar(colors[i],i);g.visible=true;scene.add(g);g.position.set((i-1)*1.15,1,P.z-1.4-i*.65);localBots.push(g)}
 }
-function updateLocalBots(dt){
- if(!localBotMode||!localBots.length||state==='menu')return;
- for(let i=0;i<localBots.length;i++){const g=localBots[i],speed=3.15+i*.32,phase=raceT*2.2+i*2.1;const z=Math.max(FIN-2,(CPS[0].z-3)-raceT*speed);g.position.z=z;g.position.x=(i-1)*1.2+Math.sin(raceT*1.7+i)*.28;const jump=Math.max(0,Math.sin(phase))*0.8;g.position.y=1+jump;g.rotation.y=Math.sin(raceT*1.4+i)*.18;const sw=Math.sin(phase)*.7;g.legL.rotation.x=sw;g.legR.rotation.x=-sw;g.armL.rotation.x=-sw;g.armR.rotation.x=sw}
-}
+function updateLocalBots(){/* Computer racers are disabled. */}
 $('quick').onclick=()=>{
- requestLandscape();snd(1,.01);const p=prof();setErr('Finding racers… If nobody joins, practice bots start in 10 seconds.');
- clearTimeout(quickFallbackTimer);
- quickFallbackTimer=setTimeout(()=>{
-  if(state!=='menu')return;
-  clearTimeout(connTimer);clearTimeout(retryTimer);clearTimeout(reqTimer);connecting=false;pendingThen=null;
-  if(ws){const old=ws;ws=null;try{if(old.readyState===1)old.send(JSON.stringify({t:'leave'}));old.close()}catch(e){}}
-  online=false;room=null;deadline=0;myId=null;
-  setErr('No racers found — practice bots joining!');
-  setLocalBots(true);setLevel(Math.min(level,unlocked));startRace();
- },10000);
- connect(()=>{if(state!=='menu')return;setErr('Finding racers…');request({t:'quick',level,...p})});
+ requestLandscape();snd(1,.01);const p=prof();setErr('Finding online players…');
+ connect(()=>{if(state!=='menu')return;setErr('Finding online players…');request({t:'quick',level,...p})});
 };
 $('create').onclick=()=>{requestLandscape();snd(1,.01);const p=prof();connect(()=>request({t:'create',level,...p}))};
 $('join').onclick=()=>{requestLandscape();snd(1,.01);const c=$('code').value.replace(/\D/g,'');if(c.length!==6)return setErr('Enter the 6-digit room code');const p=prof();connect(()=>request({t:'join',code:c,...p}))};
