@@ -318,7 +318,7 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  if(!menu||document.getElementById('fr-modern-lobby'))return;
  const style=document.createElement('style');style.id='fr-modern-lobby-style';
  style.textContent=`
- #menu{background:radial-gradient(ellipse at 52% 42%,#4a72e833 0,transparent 43%),linear-gradient(135deg,#10174db0,#43218d55 55%,#17134db0)!important}
+ #menu{background:radial-gradient(ellipse at 52% 42%,#4a72e833 0,transparent 43%),linear-gradient(135deg,#10174d55,#43218d22 55%,#17134d44)!important}
  #menu>.home-card,#menu>#fr-nav{display:none!important}
  #fr-modern-lobby{position:absolute;inset:0;z-index:18;pointer-events:none;color:#fff;font-family:Trebuchet MS,system-ui,sans-serif}
  #fr-modern-lobby button,#fr-modern-lobby input{font:inherit;pointer-events:auto}
