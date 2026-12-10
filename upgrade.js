@@ -310,3 +310,83 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
   const watch=new MutationObserver(install);watch.observe(document.body,{childList:true,subtree:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTournament()});
 })();
+
+/* Modern Fall Rush lobby and three distinct play modes. */
+(function(){
+ 'use strict';
+ const menu=document.getElementById('menu');
+ if(!menu||document.getElementById('fr-modern-lobby'))return;
+ const style=document.createElement('style');style.id='fr-modern-lobby-style';
+ style.textContent=\`
+ #menu{background:radial-gradient(ellipse at 52% 42%,#4a72e833 0,transparent 43%),linear-gradient(135deg,#10174db0,#43218d55 55%,#17134db0)!important}
+ #menu>.home-card,#menu>#fr-nav{display:none!important}
+ #fr-modern-lobby{position:absolute;inset:0;z-index:18;pointer-events:none;color:#fff;font-family:Trebuchet MS,system-ui,sans-serif}
+ #fr-modern-lobby button,#fr-modern-lobby input{font:inherit;pointer-events:auto}
+ .fr-top-profile{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #ffffff88;border-radius:16px;background:linear-gradient(145deg,#20185fdc,#6440b9d9);box-shadow:0 5px 0 #160e45aa;min-width:175px;max-width:35vw}
+ .fr-avatar-badge{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffe36a,#ff8b38);font-size:21px}
+ .fr-profile-copy{min-width:0;flex:1}.fr-profile-copy small{display:block;margin:0;color:#d8d4ff;font-size:9px;font-weight:900;letter-spacing:1px}
+ .fr-profile-copy input{width:100%;max-width:145px;padding:2px 0;border:0;border-bottom:1px solid #ffffff66;border-radius:0;background:transparent;color:white;font-weight:900;font-size:13px;outline:none}
+ .fr-settings{width:36px;height:36px;border:1px solid #ffffffaa;border-radius:11px;background:#ffffff22;color:white;font-size:19px;box-shadow:0 4px 0 #160e45aa}
+ .fr-wallet-top{position:absolute;right:12px;top:12px;display:flex;gap:7px}
+ .fr-wallet-pill{display:flex;align-items:center;gap:6px;min-width:82px;padding:8px 10px;border:1px solid #ffffffa8;border-radius:13px;background:linear-gradient(145deg,#ffb52f,#f36b36);color:#fff;box-shadow:0 5px 0 #a94725;font-weight:1000;font-size:12px}
+ .fr-wallet-pill.gems{background:linear-gradient(145deg,#55eaff,#5866f5);box-shadow:0 5px 0 #2739a0}
+ .fr-side-nav{position:absolute;left:12px;top:50%;transform:translateY(-43%);display:flex;flex-direction:column;gap:7px;width:clamp(105px,13vw,155px)}
+ .fr-side-nav button{min-height:39px;padding:7px;border:2px solid #ffffffd9;border-radius:13px;background:linear-gradient(145deg,#ff7db7,#8055f1);color:white;text-align:left;font-size:11px;font-weight:1000;box-shadow:0 5px 0 #40268d}
+ .fr-side-nav button:nth-child(2){background:linear-gradient(145deg,#ffca43,#ff7d35);color:#51205a;box-shadow:0 5px 0 #a94a17}
+ .fr-mode-area{position:absolute;right:12px;bottom:12px;width:min(58vw,600px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:auto}
+ .fr-mode{min-width:0;min-height:70px;padding:9px 7px;border:2px solid #fff;border-radius:16px;background:linear-gradient(145deg,#6650d9,#39248e);color:#fff;text-align:left;box-shadow:0 6px 0 #1c155a}
+ .fr-mode strong{display:block;font-size:clamp(10px,1.35vw,15px);line-height:1.15}.fr-mode small{display:block;margin:5px 0 0;color:#e4e0ff;font-size:8px;line-height:1.25}
+ .fr-mode.solo{background:linear-gradient(145deg,#ffdf54,#ff982e);color:#54245a;box-shadow:0 6px 0 #a95713}.fr-mode.solo small{color:#633d55}
+ .fr-mode.quick{background:linear-gradient(145deg,#40e2c0,#1787b8);box-shadow:0 6px 0 #105578}
+ .fr-mode.friends{background:linear-gradient(145deg,#ff79b4,#9a45d7);box-shadow:0 6px 0 #51227e}
+ #fr-mode-status{position:absolute;right:12px;bottom:94px;width:min(58vw,600px);text-align:right;color:#fff;font-size:10px;font-weight:800;text-shadow:0 2px 4px #211052}
+ .fr-modal{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:15px;background:#0d0a36c9;backdrop-filter:blur(7px);pointer-events:auto}.fr-modal.open{display:flex}
+ .fr-modal-card{width:min(92vw,400px);max-height:88%;overflow:auto;padding:18px;border:2px solid #ffffffcc;border-radius:22px;background:linear-gradient(145deg,#27206f,#6334a6);box-shadow:0 9px 0 #160e45;color:#fff}
+ .fr-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.fr-modal-head h2{margin:0;color:#ffe36a;font-size:20px}
+ .fr-modal-close{border:1px solid #fff;border-radius:10px;background:#ff7650;color:#fff;padding:7px 10px;font-weight:1000}
+ .fr-modal-action{display:block;width:100%;margin:9px 0;padding:12px;border:2px solid #fff;border-radius:13px;background:linear-gradient(145deg,#ffca43,#ff8438);color:#52245b;font-weight:1000;box-shadow:0 4px 0 #a94a17}
+ .fr-modal-action.secondary{background:linear-gradient(145deg,#5cdaee,#4a65df);color:#fff;box-shadow:0 4px 0 #2739a0}
+ .fr-modal-card p{font-size:12px;line-height:1.5;color:#eee8ff}
+ .fr-modal-card input{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:12px;border:2px solid #9be7ff;border-radius:12px;background:#17134f;color:#fff;text-align:center;font-size:22px;font-weight:1000;letter-spacing:5px;user-select:text}
+ .fr-modal-error{min-height:17px;color:#ffe36a;font-size:11px;font-weight:900}
+ @media(max-width:700px){.fr-top-profile{min-width:0;width:clamp(140px,30vw,195px);padding:6px}.fr-avatar-badge{width:31px;height:31px;font-size:17px}.fr-profile-copy input{max-width:88px;font-size:11px}.fr-wallet-top{gap:4px}.fr-wallet-pill{min-width:0;padding:6px;font-size:10px}.fr-side-nav{width:clamp(88px,19vw,110px);gap:5px}.fr-side-nav button{min-height:34px;padding:5px;font-size:9px}.fr-mode-area{width:min(61vw,460px);gap:5px}.fr-mode{min-height:59px;padding:6px 4px;border-radius:12px}.fr-mode strong{font-size:clamp(9px,1.9vw,12px)}.fr-mode small{font-size:7px}}
+ @media(orientation:portrait){.fr-top-profile{top:8px;left:7px;width:46vw}.fr-wallet-top{top:8px;right:7px;flex-direction:column}.fr-side-nav{left:7px;top:48%;width:105px}.fr-mode-area{right:7px;bottom:10px;width:calc(100vw - 125px);grid-template-columns:1fr;gap:4px}.fr-mode{min-height:45px;padding:5px 8px}.fr-mode small{margin-top:2px}#fr-mode-status{right:7px;bottom:165px;width:calc(100vw - 130px)}}
+ @media(max-height:430px) and (orientation:landscape){.fr-side-nav{gap:3px}.fr-side-nav button{min-height:29px;padding:4px}.fr-mode-area{bottom:7px}.fr-mode{min-height:52px;padding:5px}.fr-mode small{font-size:7px}#fr-mode-status{bottom:65px}}
+ \`;
+ document.head.appendChild(style);
+ const root=document.createElement('div');root.id='fr-modern-lobby';
+ root.innerHTML=\`
+  <div class="fr-top-profile"><div class="fr-avatar-badge">👑</div><div class="fr-profile-copy"><small>PLAYER PROFILE · <span id="fr-player-level">LEVEL 1</span></small><input id="fr-player-name" maxlength="12" placeholder="Your name"></div><button class="fr-settings" id="fr-settings">⚙</button></div>
+  <div class="fr-wallet-top"><div class="fr-wallet-pill">🪙 <span id="fr-coins">1,250</span></div><div class="fr-wallet-pill gems">💎 <span id="fr-gems">30</span></div></div>
+  <nav class="fr-side-nav"><button id="fr-customize">🎨 CUSTOMIZE</button><button id="fr-shop">🛍️ SHOP</button><button id="fr-spin">🎡 LUCKY SPIN</button><button id="fr-tournaments-open">🏆 TOURNAMENTS</button></nav>
+  <div id="fr-mode-status">Choose your race mode</div>
+  <div class="fr-mode-area">
+   <button class="fr-mode solo" id="fr-play-solo"><strong>▶ PLAY SOLO</strong><small>Race with computer AI bots · Offline practice</small></button>
+   <button class="fr-mode quick" id="fr-quick-match"><strong>⚡ QUICK MATCH</strong><small>Find active online players · Bots if empty</small></button>
+   <button class="fr-mode friends" id="fr-friends"><strong>👥 PLAY WITH FRIENDS</strong><small>Create a private room or enter a code</small></button>
+  </div>
+  <div class="fr-modal" id="fr-friends-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>👥 PLAY WITH FRIENDS</h2><button class="fr-modal-close" data-close="fr-friends-modal">✕</button></div><p>Only friends with this exact 6-digit code can join. The host chooses when to start.</p><button class="fr-modal-action" id="fr-create-room">＋ CREATE ROOM</button><button class="fr-modal-action secondary" id="fr-open-join">🔑 JOIN WITH CODE</button><div id="fr-join-area" class="hide"><input id="fr-room-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-DIGIT CODE"><button class="fr-modal-action secondary" id="fr-join-room">JOIN ROOM</button><div class="fr-modal-error" id="fr-room-error"></div></div></div></div>
+  <div class="fr-modal" id="fr-settings-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>⚙ SETTINGS</h2><button class="fr-modal-close" data-close="fr-settings-modal">✕</button></div><p>Game settings</p><button class="fr-modal-action secondary" id="fr-sound-toggle">🔊 SOUND ON / OFF</button><p>Fullscreen and landscape are attempted after your first tap. Some mobile browsers may require manual rotation.</p></div></div>
+ \`;
+ menu.appendChild(root);
+ const byId=id=>document.getElementById(id),oldNav=byId('fr-nav');
+ const openModal=id=>{const el=byId(id);if(el)el.classList.add('open')},closeModal=id=>{const el=byId(id);if(el)el.classList.remove('open')};
+ root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+ root.querySelectorAll('.fr-modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+ byId('fr-player-name').value=byId('name').value||'';
+ byId('fr-player-name').addEventListener('input',e=>{byId('name').value=e.target.value});
+ byId('fr-settings').addEventListener('click',()=>openModal('fr-settings-modal'));
+ byId('fr-sound-toggle').addEventListener('click',()=>{byId('mute').click();byId('fr-sound-toggle').textContent=byId('mute').textContent==='🔇'?'🔇 SOUND OFF':'🔊 SOUND ON'});
+ function navClick(i){const b=oldNav&&oldNav.querySelectorAll('button')[i];if(b)b.click()}
+ byId('fr-customize').addEventListener('click',()=>navClick(0));byId('fr-shop').addEventListener('click',()=>navClick(2));byId('fr-spin').addEventListener('click',()=>navClick(1));byId('fr-tournaments-open').addEventListener('click',()=>navClick(4));
+ byId('fr-play-solo').addEventListener('click',()=>{byId('fr-mode-status').textContent='Starting offline practice…';byId('play').click()});
+ byId('fr-quick-match').addEventListener('click',()=>{byId('fr-mode-status').textContent='Searching for active players…';if(typeof setLocalBots==='function')setLocalBots(false);byId('quick').click()});
+ byId('fr-friends').addEventListener('click',()=>{const old=byId('code').value;if(old)byId('fr-room-code').value=old;openModal('fr-friends-modal')});
+ byId('fr-create-room').addEventListener('click',()=>{closeModal('fr-friends-modal');byId('create').click()});
+ byId('fr-open-join').addEventListener('click',()=>{byId('fr-join-area').classList.remove('hide');byId('fr-room-code').focus()});
+ byId('fr-room-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\\D/g,'').slice(0,6);byId('fr-room-error').textContent=''});
+ byId('fr-join-room').addEventListener('click',()=>{const code=byId('fr-room-code').value;if(code.length!==6){byId('fr-room-error').textContent='Enter the full 6-digit room code.';return}byId('code').value=code;closeModal('fr-friends-modal');byId('join').click()});
+ function refresh(){try{byId('fr-player-level').textContent='LEVEL '+Math.max(1,Math.floor((JSON.parse(localStorage.getItem('fr_pass_v2')||'0')||0)/100)+1)}catch(e){}try{const w=JSON.parse(localStorage.getItem('fr_wallet_v2')||'{"coins":1250,"gems":30}');byId('fr-coins').textContent=Math.max(0,Math.floor(w.coins||0)).toLocaleString('en-IN');byId('fr-gems').textContent=Math.max(0,Math.floor(w.gems||0)).toLocaleString('en-IN')}catch(e){}byId('fr-player-name').value=byId('name').value||'Player'}
+ refresh();setInterval(refresh,1800);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('fr-friends-modal');closeModal('fr-settings-modal')}});
+})();
