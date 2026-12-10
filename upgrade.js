@@ -361,14 +361,14 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
   <nav class="fr-side-nav"><button id="fr-customize">🎨 CUSTOMIZE</button><button id="fr-shop">🛍️ SHOP</button><button id="fr-spin">🎡 LUCKY SPIN</button><button id="fr-tournaments-open">🏆 TOURNAMENTS</button></nav>
   <div id="fr-mode-status">Choose your race mode</div>
   <div class="fr-mode-area">
-   <button class="fr-mode solo" id="fr-play-solo"><strong>▶ PLAY SOLO</strong><small>Race with computer AI bots · Offline practice</small></button>
-   <button class="fr-mode quick" id="fr-quick-match"><strong>⚡ QUICK MATCH</strong><small>Find active online players · Bots if empty</small></button>
-   <button class="fr-mode friends" id="fr-friends"><strong>👥 PLAY WITH FRIENDS</strong><small>Create a private room or enter a code</small></button>
+   <button class="fr-mode solo" id="fr-play-solo"><strong>▶ PLAY SOLO</strong><small>Race on your own · No computer racers</small></button>
   </div>
-  <div class="fr-modal" id="fr-friends-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>👥 PLAY WITH FRIENDS</h2><button class="fr-modal-close" data-close="fr-friends-modal">✕</button></div><p>Only friends with this exact 6-digit code can join. The host chooses when to start.</p><button class="fr-modal-action" id="fr-create-room">＋ CREATE ROOM</button><button class="fr-modal-action secondary" id="fr-open-join">🔑 JOIN WITH CODE</button><div id="fr-join-area" class="hide"><input id="fr-room-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-DIGIT CODE"><button class="fr-modal-action secondary" id="fr-join-room">JOIN ROOM</button><div class="fr-modal-error" id="fr-room-error"></div></div></div></div>
+
   <div class="fr-modal" id="fr-settings-modal"><div class="fr-modal-card"><div class="fr-modal-head"><h2>⚙ SETTINGS</h2><button class="fr-modal-close" data-close="fr-settings-modal">✕</button></div><p>Game settings</p><button class="fr-modal-action secondary" id="fr-sound-toggle">🔊 SOUND ON / OFF</button><p>Fullscreen and landscape are attempted after your first tap. Some mobile browsers may require manual rotation.</p></div></div>
  `;
  menu.appendChild(root);
+ const soloOnlyStyle=document.createElement('style');soloOnlyStyle.textContent=`#fr-modern-lobby .fr-mode-area{grid-template-columns:minmax(180px,320px)!important;justify-content:center!important}#fr-modern-lobby #fr-play-solo{width:100%!important;min-height:76px!important}#fr-modern-lobby #fr-mode-status{display:none!important}#fr-nav button[data-p="friends"],#menu #quick,#menu #create,#menu .row,#menu .home-section{display:none!important}`;document.head.appendChild(soloOnlyStyle);
+
  const byId=id=>document.getElementById(id),oldNav=byId('fr-nav');
  const openModal=id=>{const el=byId(id);if(el)el.classList.add('open')},closeModal=id=>{const el=byId(id);if(el)el.classList.remove('open')};
  root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
@@ -380,13 +380,7 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  function navClick(i){const b=oldNav&&oldNav.querySelectorAll('button')[i];if(b)b.click()}
  byId('fr-customize').addEventListener('click',()=>navClick(0));byId('fr-shop').addEventListener('click',()=>navClick(2));byId('fr-spin').addEventListener('click',()=>navClick(1));byId('fr-tournaments-open').addEventListener('click',()=>navClick(4));
  byId('fr-play-solo').addEventListener('click',()=>{byId('fr-mode-status').textContent='Starting offline practice…';byId('play').click()});
- byId('fr-quick-match').addEventListener('click',()=>{byId('fr-mode-status').textContent='Searching for active players…';if(typeof setLocalBots==='function')setLocalBots(false);byId('quick').click()});
- byId('fr-friends').addEventListener('click',()=>{const old=byId('code').value;if(old)byId('fr-room-code').value=old;openModal('fr-friends-modal')});
- byId('fr-create-room').addEventListener('click',()=>{closeModal('fr-friends-modal');byId('create').click()});
- byId('fr-open-join').addEventListener('click',()=>{byId('fr-join-area').classList.remove('hide');byId('fr-room-code').focus()});
- byId('fr-room-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\\D/g,'').slice(0,6);byId('fr-room-error').textContent=''});
- byId('fr-join-room').addEventListener('click',()=>{const code=byId('fr-room-code').value;if(code.length!==6){byId('fr-room-error').textContent='Enter the full 6-digit room code.';return}byId('code').value=code;closeModal('fr-friends-modal');byId('join').click()});
  function refresh(){try{byId('fr-player-level').textContent='LEVEL '+Math.max(1,Math.floor((JSON.parse(localStorage.getItem('fr_pass_v2')||'0')||0)/100)+1)}catch(e){}try{const w=JSON.parse(localStorage.getItem('fr_wallet_v2')||'{"coins":1250,"gems":30}');byId('fr-coins').textContent=Math.max(0,Math.floor(w.coins||0)).toLocaleString('en-IN');byId('fr-gems').textContent=Math.max(0,Math.floor(w.gems||0)).toLocaleString('en-IN')}catch(e){}byId('fr-player-name').value=byId('name').value||'Player'}
  refresh();setInterval(refresh,1800);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('fr-friends-modal');closeModal('fr-settings-modal')}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('fr-settings-modal')}});
 })();
