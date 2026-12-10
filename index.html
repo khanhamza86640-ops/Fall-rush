@@ -222,7 +222,7 @@ swing:(n,sp)=>{const d=n*9+4;plat(0,0,Z-d/2,12,1,d,0xb072ff);for(let i=0;i<n;i++
 
 ,hammer:(n,sp)=>{const d=n*13+8;plat(0,0,Z-d/2,18,1,d,0x52d9ff);for(let i=0;i<n;i++){const z=Z-8-i*13;wall(0,1.15,z,5.2,.34,.62,0xffc928,(o,t)=>o.m.rotation.y=t*sp*1.35,true);wall(0,1.05,z-4,1.0,1.0,.62,0xff4f9a,(o,t)=>o.m.position.x=Math.sin(t*1.3+i)*4,true)}Z-=d},
 pushwall:(n,sp)=>{const d=n*12+5;plat(0,0,Z-d/2,16,1,d,0x48d7bc);for(let i=0;i<n;i++)wall(0,1.7,Z-7-i*12,5.5,1.5,.65,0x7c55ff,(o,t)=>o.m.position.x=Math.sin(t*sp+i*1.8)*5,true);Z-=d},
-hex:(n)=>{const d=n*9+8;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-5-i*9,2.8,.65,2.8,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexId=hexTileId++;p.hexSent=false;p.goneAt=0;p.upd=q=>{if(q.gone)return;if(q.goneAt&&Date.now()>=q.goneAt){q.gone=true;q.m.visible=false;return}if(!q.hexSent&&Math.abs(P.x-q.m.position.x)<1.25&&Math.abs(P.z-q.m.position.z)<1.25&&P.y<1.9){q.hexSent=true;if(online)net({t:'hx',tile:q.hexId});else q.goneAt=Date.now()+1000}}}Z-=d},
+hex:(n)=>{const spacing=4.8,tileDepth=4.1,d=n*spacing+5;for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const p=plat(j*3,0,Z-2.5-i*spacing,3.15,.65,tileDepth,[0xff5b55,0xffa33b,0xffd84d][(i+j+4)%3]);p.gone=false;p.hexId=hexTileId++;p.hexSent=false;p.goneAt=0;p.upd=q=>{if(q.gone)return;if(q.goneAt&&Date.now()>=q.goneAt){q.gone=true;q.m.visible=false;return}if(!q.hexSent&&Math.abs(P.x-q.m.position.x)<1.45&&Math.abs(P.z-q.m.position.z)<2.0&&P.y<1.9){q.hexSent=true;if(online)net({t:'hx',tile:q.hexId});else q.goneAt=Date.now()+1800}}}Z-=d},
 snow:(n,sp)=>{const d=n*12+6;plat(0,0,Z-d/2,13,1,d,0x8deaff);for(let i=0;i<n;i++){const z=Z-8-i*12,m=new THREE.Mesh(new THREE.SphereGeometry(1.65,18,14),mat(0xf5fdff));m.position.set(i%2?3:-3,1.65,z);world.add(m);obs.push({m,hx:1.65,hy:1.65,hz:1.65,knock:12,upd:(o,t)=>{o.m.position.x=Math.sin(t*sp+i*2)*3.5;o.m.position.z=z+Math.sin(t*sp*.7+i)*2}})}Z-=d},
 tramp:n=>{const d=n*9+5;plat(0,0,Z-d/2,12,1,d,0x5adfff);for(let i=0;i<n;i++){const p=plat(i%2?2:-2,0,Z-6-i*9,4,1,4,0xff4fd8);p.boost=true}Z-=d},
 laser:(n,sp)=>{const d=n*11+6;plat(0,0,Z-d/2,14,1,d,0x20204f);for(let i=0;i<n;i++)wall(0,1.1,Z-7-i*11,6,.18,.22,0xff285f,(o,t)=>o.m.rotation.z=Math.sin(t*sp+i)*.9,true);Z-=d},
@@ -234,7 +234,7 @@ bounce:(n,sp)=>{const d=n*10+5;plat(0,0,Z-d/2,15,1,d,0x8c65ff);for(let i=0;i<n;i
 };
 const LV=[
 {n:'Sky Block Dash',sky:0x64d8ff,goo:0x8a6cff,s:[['flat',7,16],['hammer',3,1.2],['cp'],['pushwall',3,1.3],['steps',5,2.5,5,3],['hammer',3,1.7],['flat',8]]},
-{n:'Lava Hex-A-Gone',sky:0x3c1734,goo:0xff2c16,s:[['flat',5,14],['hex',5],['cp'],['hex',6],['steps',4,2,4,3],['hex',5],['flat',6]]},
+{n:'Lava Hex-A-Gone',sky:0x3c1734,goo:0xff2c16,s:[['flat',7,14],['hex',4],['cp'],['hex',4],['steps',4,1,5,4],['hex',4],['flat',8]]},
 {n:'Arctic Ice Slide',sky:0x9deaff,goo:0x237bc9,s:[['flat',7,13],['snow',4,1.4],['cp'],['slide',5,1.8],['tramp',4],['snow',4,1.8],['flat',7]]},
 {n:'Cyber Neon Laser Arena',sky:0x100d35,goo:0x21145d,s:[['flat',6,14],['laser',4,1.8],['cp'],['sweep',4,1.7],['laser',5,2.2],['pushwall',3,2],['flat',7]]},
 {n:'Desi Temple Jungle Rush',sky:0xffb56b,goo:0x276b35,s:[['flat',6,14],['pendulum',4,1.6],['cp'],['fire',4,1.8],['bridge',14,2.5],['pendulum',4,2],['flat',7]]},
