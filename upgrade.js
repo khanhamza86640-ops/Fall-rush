@@ -380,8 +380,11 @@ const name=document.getElementById('name');if(name){name.addEventListener('input
  byId('fr-player-name').addEventListener('input',e=>{byId('name').value=e.target.value});
  byId('fr-settings').addEventListener('click',()=>openModal('fr-settings-modal'));
  byId('fr-sound-toggle').addEventListener('click',()=>{byId('mute').click();byId('fr-sound-toggle').textContent=byId('mute').textContent==='🔇'?'🔇 SOUND OFF':'🔊 SOUND ON'});
- function navClick(i){const b=oldNav&&oldNav.querySelectorAll('button')[i];if(b)b.click()}
- byId('fr-customize').addEventListener('click',()=>navClick(0));byId('fr-shop').addEventListener('click',()=>navClick(2));byId('fr-spin').addEventListener('click',()=>navClick(1));byId('fr-tournaments-open').addEventListener('click',()=>navClick(4));
+ function openCollection(page){const panel=byId('fr-panel');if(!panel)return;panel.classList.add('open');const title=byId('fr-title');if(title)title.textContent=page==='shop'?'CHARACTER SHOP':'CHARACTER COLLECTION';const tabs=byId('fr-tabs');if(tabs)tabs.innerHTML='';const content=byId('fr-content');if(content){content.innerHTML='';}if(typeof window.frOpenCollection==='function')window.frOpenCollection(page)}
+ byId('fr-customize').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelector('[data-p="skins"]');if(b)b.click()});
+ byId('fr-shop').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelectorAll('button[data-p="skins"]')[1];if(b)b.click()});
+ byId('fr-spin').addEventListener('click',()=>{const b=oldNav&&oldNav.querySelector('[data-p="daily"]');if(b)b.click()});
+ byId('fr-tournaments-open').addEventListener('click',()=>{const b=byId('fr-tournaments');if(b)b.click()});
  byId('fr-play-solo').addEventListener('click',()=>{byId('fr-mode-status').textContent='Starting solo race…';byId('play').click()});
  byId('fr-play-quick').addEventListener('click',()=>{byId('quick').click()});
  byId('fr-create-room').addEventListener('click',()=>openModal('fr-room-modal'));
