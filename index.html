@@ -168,7 +168,7 @@ if(typeof THREE==='undefined'){const m=document.getElementById('loadmsg');if(m)m
 const $=id=>document.getElementById(id);
 let frOrientationAttempted=false;
 async function frTryLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}frOrientationAttempted=!!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'));}
-window.addEventListener('pointerdown',frTryLandscape,{once:true,passive:true});
+// Landscape is requested from the splash-screen tap and again on Play; avoid competing fullscreen requests.
 let loadValue=0,splashDone=false,splashComplete=false,loadTicker=null;
 function loadTo(value,message){loadValue=Math.max(loadValue,Math.min(100,value));if($('loadfill'))$('loadfill').style.width=loadValue+'%';if($('loadpct'))$('loadpct').textContent=Math.round(loadValue)+'%';if(message&&$('loadmsg'))$('loadmsg').textContent=message}
 loadTo(28,'3D engine loaded...');
