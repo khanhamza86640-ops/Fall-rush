@@ -5,7 +5,7 @@ const K={wallet:'fr_wallet_v2',owned:'fr_owned_v3',daily:'fr_daily_v2',pass:'fr_
 const skins=[
 {id:0,name:'Classic Blue Bot',gender:'male',rarity:'COMMON',color:0x278cff,cost:0,currency:'free'},
 {id:1,name:'Desi Saffron Runner',gender:'male',rarity:'COMMON',color:0xff8a24,cost:0,currency:'free'},
-{id:2,name:'Cute Forest Fox',gender:'male',rarity:'COMMON',color:0xd97732,cost:0,currency:'free'},
+{id:2,name:'Street Runner',gender:'male',rarity:'COMMON',color:0xd97732,cost:0,currency:'free'},
 {id:3,name:'Shadow Ninja',gender:'male',rarity:'RARE',color:0x171923,cost:500,currency:'coins'},
 {id:4,name:'Cyber Neon',gender:'male',rarity:'RARE',color:0x08d9f5,cost:750,currency:'coins'},
 {id:5,name:'Jungle Commando',gender:'male',rarity:'RARE',color:0x397b3d,cost:1000,currency:'coins'},
