@@ -231,6 +231,8 @@ function ensureLobbyPodium(){
  const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff});
  for(let i=0;i<5;i++){const c=new THREE.Group(),x=(i%2?1:-1)*(2.7+(i%3)*.55),y=1.2+(i%3)*.48,z=-1.8-(i%2)*.7;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+(j%2)*.1,1),cloudMat);puff.position.set((j-1.5)*.36,Math.sin(j)*.13,0);c.add(puff)}c.position.set(x,y,z);lobbyPodium.add(c)}
  for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),new THREE.MeshLambertMaterial({color:[0xff568c,0xffd34b,0x4ce4d0,0x9c7bff][i]}));b.position.set(i%2?3.4:-3.4,1.9+(i%3)*.45,(i-1.5)*.6);lobbyPodium.add(b);const string=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.7,5),cloudMat);string.position.set(b.position.x,b.position.y-.48,b.position.z);lobbyPodium.add(string)}
+ lobbyPodium.userData.glowRing=rim;
+ lobbyPodium.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  scene.add(lobbyPodium);
 }
 function showLobbyStage(){
@@ -243,6 +245,17 @@ function showLobbyStage(){
  me.position.set(0,0,0);me.visible=true;
 }
 function hideLobbyStage(){if(!lobbyStage)return;if(lobbyPodium)lobbyPodium.visible=false;if(oldBg)scene.background=oldBg;if(oldFog)scene.fog=oldFog;oldVisible.forEach(v=>v[0].visible=v[1]);lobbyStage=false}
+window.frLobbyTick=(dt,time)=>{
+ if(!lobbyStage||typeof me==='undefined')return;
+ me.position.y=.025+Math.sin(time*2.1)*.035;
+ me.rotation.y=Math.sin(time*.65)*.075;
+ if(me.userData&&me.userData.isAnimatedGLB&&typeof setCharacterAnimation==='function')setCharacterAnimation(me,'idle');
+ if(lobbyPodium&&lobbyPodium.userData.glowRing){
+  const ring=lobbyPodium.userData.glowRing;
+  ring.rotation.z+=dt*.35;
+  if(ring.material&&ring.material.emissiveIntensity!==undefined)ring.material.emissiveIntensity=.42+Math.sin(time*2.4)*.18;
+ }
+};
 if(menu)new MutationObserver(()=>{if(menu.classList.contains('hide'))hideLobbyStage();else showLobbyStage()}).observe(menu,{attributes:true,attributeFilter:['class']});
 if(menu&&!menu.classList.contains('hide'))showLobbyStage();
 if(menu){let dragging=false,lastX=0;menu.addEventListener('pointerdown',e=>{if(menu.classList.contains('hide')||e.clientX<innerWidth*.27||e.clientX>innerWidth*.73)return;dragging=true;lastX=e.clientX;menu.setPointerCapture?.(e.pointerId)});menu.addEventListener('pointermove',e=>{if(!dragging||menu.classList.contains('hide')||typeof me==='undefined')return;const dx=e.clientX-lastX;lastX=e.clientX;me.rotation.y+=dx*.012});['pointerup','pointercancel','lostpointercapture'].forEach(n=>menu.addEventListener(n,()=>dragging=false))}
