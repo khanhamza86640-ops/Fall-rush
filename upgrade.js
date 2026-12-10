@@ -3,18 +3,18 @@
 'use strict';
 const K={wallet:'fr_wallet_v2',owned:'fr_owned_v3',daily:'fr_daily_v2',pass:'fr_pass_v2',clubs:'fr_clubs_v1',fx:'fr_fx_v1'};
 const skins=[
-{id:0,name:'Classic Blue Bot',gender:'male',rarity:'COMMON',color:0x278cff,cost:0,currency:'free'},
-{id:1,name:'Desi Saffron Runner',gender:'male',rarity:'COMMON',color:0xff8a24,cost:0,currency:'free'},
-{id:2,name:'Street Runner',gender:'male',rarity:'COMMON',color:0xd97732,cost:0,currency:'free'},
-{id:3,name:'Shadow Ninja',gender:'male',rarity:'RARE',color:0x171923,cost:500,currency:'coins'},
-{id:4,name:'Cyber Neon',gender:'male',rarity:'RARE',color:0x08d9f5,cost:750,currency:'coins'},
-{id:5,name:'Jungle Commando',gender:'male',rarity:'RARE',color:0x397b3d,cost:1000,currency:'coins'},
-{id:6,name:'Pink Star',gender:'male',rarity:'RARE',color:0xff65b7,cost:1000,currency:'coins'},
-{id:7,name:'Space Astronaut',gender:'male',rarity:'EPIC',color:0xe9f2ff,cost:2000,currency:'coins'},
-{id:8,name:'Fire Demon',gender:'male',rarity:'EPIC',color:0xd92d35,cost:2500,currency:'coins'},
-{id:9,name:'Ice Wizard',gender:'male',rarity:'EPIC',color:0x69cfff,cost:3500,currency:'coins'},
-{id:10,name:'Golden Maharaja King',gender:'male',rarity:'LEGENDARY',color:0xffc52e,cost:5000,currency:'coins'},
-{id:11,name:'Rainbow Glitch Bot',gender:'male',rarity:'LEGENDARY',color:0x8d5cff,cost:5000,currency:'coins'}
+ {id:0,name:'Blue Racer',gender:'male',rarity:'COMMON',color:0x278cff,cost:0,currency:'free'},
+ {id:1,name:'Shadow Ninja',gender:'male',rarity:'COMMON',color:0x24233b,cost:0,currency:'free'},
+ {id:2,name:'Red Racer',gender:'male',rarity:'COMMON',color:0xf04452,cost:0,currency:'free'},
+ {id:3,name:'Cute Robot',gender:'male',rarity:'RARE',color:0x55c9ee,cost:500,currency:'coins'},
+ {id:4,name:'Green Alien',gender:'male',rarity:'RARE',color:0x70dc55,cost:750,currency:'coins'},
+ {id:5,name:'Royal Knight',gender:'male',rarity:'RARE',color:0x9aa9c4,cost:1000,currency:'coins'},
+ {id:6,name:'Football Star',gender:'male',rarity:'RARE',color:0xffc928,cost:1000,currency:'coins'},
+ {id:7,name:'Space Hero',gender:'male',rarity:'EPIC',color:0xeff6ff,cost:2000,currency:'coins'},
+ {id:8,name:'Fire Hero',gender:'male',rarity:'EPIC',color:0xf05b35,cost:2500,currency:'coins'},
+ {id:9,name:'Ice Hero',gender:'male',rarity:'EPIC',color:0x65d8f4,cost:3000,currency:'coins'},
+ {id:10,name:'Golden King',gender:'male',rarity:'LEGENDARY',color:0xffc928,cost:4500,currency:'coins'},
+ {id:11,name:'Rainbow Star',gender:'male',rarity:'LEGENDARY',color:0x9c68ff,cost:5000,currency:'coins'}
 ];
 const victories=[{id:'wave',name:'Winner Wave',cost:0,currency:'free',rarity:'COMMON'},{id:'spin',name:'Victory Spin',cost:150,currency:'coins',rarity:'RARE'},{id:'super',name:'Super Pose',cost:300,currency:'coins',rarity:'EPIC'},{id:'star',name:'Star Burst',cost:15,currency:'gems',rarity:'LEGENDARY'}];
 const trails=[{id:'puff',name:'Cloud Puffs',cost:0,currency:'free',color:0xffffff},{id:'spark',name:'Neon Sparks',cost:120,currency:'coins',color:0x4cc9f0},{id:'confetti',name:'Party Confetti',cost:250,currency:'coins',color:0xffc928},{id:'flame',name:'Fire Trail',cost:15,currency:'gems',color:0xff6b35}];
@@ -70,32 +70,11 @@ function init(){css();buildPanel();nav();updateWallet()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.frAwardRace=award;
 
-/* Premium lobby ambience, single male avatar, and expanded 3D costume set. */
-function addPremiumSkinParts(g,id){
-  if(!window.THREE||id<20)return;
-  const M=THREE.Mesh,mat=(c,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:metal});
-  const gold=mat(0xffd45b,.65),dark=mat(0x20264a,.35),accent=mat([0x75dff5,0xe94b32,0x4856d8,0xc58b48,0x36c9bb,0xc32e50,0x58c8ed,0xff8a24,0xf4d32e,0x2376b9,0x28a86b,0xb44cff][id-20],.25);
-  const sphere=(parent,x,y,z,sx,sy,sz,ma)=>{const o=new M(new THREE.SphereGeometry(1,16,12),ma);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o};
-  const box=(parent,x,y,z,sx,sy,sz,ma)=>{const o=new M(new THREE.BoxGeometry(sx,sy,sz),ma);o.position.set(x,y,z);parent.add(o);return o};
-  if(id===20){sphere(g,0,1.96,-.27,.48,.48,.42,accent);[-1,1].forEach(s=>{const h=new M(new THREE.ConeGeometry(.13,.42,8),gold);h.position.set(s*.28,2.35,-.12);h.rotation.z=s*-.5;g.add(h)})}
-  if(id===21||id===25){const crown=new M(new THREE.ConeGeometry(.46,.42,6),gold);crown.position.y=2.35;g.add(crown);box(g,0,1.18,-.36,.72,.7,.1,accent)}
-  if(id===22||id===24){const helmet=sphere(g,0,2.02,0,.49,.43,.43,accent);sphere(g,0,1.98,.39,.25,.13,.07,gold);[-1,1].forEach(s=>box(g,s*.43,1.35,0,.18,.38,.28,dark))}
-  if(id===23||id===27||id===29){const hat=new M( new THREE.CylinderGeometry(.24,.32,.18,12),accent);hat.position.y=2.33;g.add(hat);box(g,0,2.24,.18,.72,.06,.3,gold);if(id===29)sphere(g,0,1.3,-.38,.34,.42,.18,accent)}
-  if(id===26||id===30){[-1,1].forEach(s=>{const ear=new M(new THREE.ConeGeometry(.17,.42,7),accent);ear.position.set(s*.31,2.34,-.02);ear.rotation.z=s*.3;g.add(ear)});sphere(g,0,1.15,-.38,.44,.38,.18,dark)}
-  if(id===28||id===31){[-1,1].forEach(s=>{const wing=new M(new THREE.ConeGeometry(.2,.72,8),accent);wing.position.set(s*.48,1.45,-.27);wing.rotation.z=s*-.85;g.add(wing)});const star=new M(new THREE.OctahedronGeometry(.17),gold);star.position.set(0,1.42,.37);g.add(star)}
-  if(id===24||id===30){[-1,1].forEach(s=>sphere(g,s*.45,1.42,.02,.16,.19,.18,gold))}
-  if(id===25){const sword=box(g,.48,1.04,-.05,.1,.68,.12,gold);sword.rotation.z=-.35}
-  if(id===31){const halo=new M(new THREE.TorusGeometry(.43,.055,8,32),gold);halo.position.y=2.48;halo.rotation.x=.3;g.add(halo)}
-}
-if(typeof makeChar==='function'&&!window.frPremiumChar){
-  const baseMakeChar=makeChar;
-  makeChar=function(color,id){const original=Number(id)||0;const maleModel=({1:0,3:2,5:4,9:8,11:10,13:12,19:18})[original]??original;const g=baseMakeChar(color,maleModel);addPremiumSkinParts(g,original);return g};
-  window.frPremiumChar=true;
-}
+/* Use the procedural character meshes defined in index.html. */
 try{
   myGender=localStorage.getItem('fr_gender')==='female'?'female':'male';
   const sid=Number(localStorage.getItem('fr_skin')||0);
-  if(Number.isInteger(sid)&&sid>=0&&sid<=31){mySkinId=sid;const found=skins.find(s=>s.id===sid);if(found){myColor=found.color;if(typeof rebuildPlayer==='function')rebuildPlayer()}}
+  if(Number.isInteger(sid)&&sid>=0&&sid<=11){mySkinId=sid;const found=skins.find(s=>s.id===sid);if(found){myColor=found.color;if(typeof rebuildPlayer==='function')rebuildPlayer()}}
 }catch(e){}
 function hideGenderToggle(){
   const gender=document.querySelector('.gender-pick');if(gender)gender.style.display='none';
