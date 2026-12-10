@@ -440,7 +440,7 @@ if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL 
 async function requestLandscape(){const el=document.documentElement;try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable; installed app mode may be required for orientation lock:',e)}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}return !!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'))}
 /* Re-assert landscape after fullscreen, app resume, and every return to a menu. */
 let frOrientationBusy=false;async function keepLandscape(){if(frOrientationBusy)return;frOrientationBusy=true;try{await requestLandscape()}finally{frOrientationBusy=false}}
-let firstLandscapeGesture=false;document.addEventListener('pointerdown',()=>{if(!firstLandscapeGesture){firstLandscapeGesture=true;keepLandscape()}},{capture:true,once:true});
+/* Landscape is requested once from the splash tap to avoid competing fullscreen requests. */
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)keepLandscape()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepLandscape()});
 window.addEventListener('pageshow',()=>keepLandscape());
