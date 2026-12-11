@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "upgrade.js"
       - "icon.svg"
       - "manifest.webmanifest"
       - "sw.js"
@@ -36,7 +37,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html icon.svg manifest.webmanifest sw.js www/
+          cp index.html upgrade.js icon.svg manifest.webmanifest sw.js www/
 
       - name: Install Capacitor
         run: npm install --no-save @capacitor/core @capacitor/cli @capacitor/android ws
