@@ -478,6 +478,7 @@ const hex=c=>'#'+c.toString(16).padStart(6,'0');
 function setErr(m){$('err').textContent=m||'';$('lerr').textContent=m||''}
 function net(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 function prof(){myName=$('name').value.trim()||'Player';try{localStorage.setItem('fr_name',myName);localStorage.setItem('fr_col',myColor);localStorage.setItem('fr_skin',String(mySkinId));localStorage.setItem('fr_gender',myGender)}catch(e){}return{name:myName,color:myColor,skinId:mySkinId}}
+window.frGetProfile=prof;
 function label(n){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='900 34px sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#2b1b5a';x.strokeText(n,128,44);x.fillStyle='#fff';x.fillText(n,128,44);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(3,.75,1);s.position.y=2.5;s.renderOrder=9;return s}
 function addRemote(p){const g=makeChar(p.color,p.skinId||0);g.add(label(p.name));g.visible=false;scene.add(g);upgradeCharacterToGLB(g,Math.max(0,Math.min(11,Number(p.skinId)||0)));remotes.set(p.id,{g,tx:0,ty:0,tz:0,r:0,vx:0,vz:0,gr:1,st:0,ph:0,t:0,init:false})}
@@ -498,28 +499,28 @@ w.onclose=()=>{clearTimeout(connTimer);if(ws!==w)return;ws=null;if(connecting)fa
 /* send create/join/quick and fail visibly if the server never answers */
 function request(o){online=true;net(o);clearTimeout(reqTimer);reqTimer=setTimeout(()=>{if(!room&&online){online=false;setErr('No response from the server. Please try again.')}},10000)}
 setInterval(()=>{net({t:'ping'});if(ws&&ws.readyState===1&&online&&Date.now()-lastRx>50000){try{ws.close()}catch(e){}}},20000);
-function drawLobby(){if(!room)return;$('lcode').textContent=room.quick?'Quick match':room.code;$('lcount').textContent=room.players.filter(p=>p.on).length+' / '+room.max+' players';
+function drawLobby(){if(!room)return;$('lcode').textContent=room.tournament?'FALL RUSH TOURNAMENT':room.quick?'Quick match':room.code;$('lcount').textContent=room.players.filter(p=>p.on).length+' / '+room.max+' players';
 const l=$('plist');l.textContent='';for(const p of room.players){const row=document.createElement('div');row.className='pl';const d=document.createElement('i');d.style.background=hex(p.color);const s=document.createElement('span');s.textContent=p.name+(p.id===myId?' (you)':'')+(p.id===room.host?' 👑':'');
 const st=document.createElement('em');st.textContent=p.on?'● connected':'○ disconnected';st.style.color=p.on?'#1a9e5c':'#e11d48';row.append(d,s,st);l.appendChild(row)}
 const host=room.host===myId;
 $('lname2').textContent='Level '+room.level+' – '+LV[room.level-1].n;
 $('lv2').classList.toggle('hide',!host);if(host)drawLv($('lv2'),LV.length,room.level,n=>net({t:'setlevel',level:n}));
-$('start').classList.toggle('hide',!host);$('copy').classList.toggle('hide',room.quick);updStat()}
+$('start').classList.toggle('hide',!host||room.tournament);$('copy').classList.toggle('hide',room.quick||room.tournament);updStat()}
 function updStat(){if(!room)return;const host=room.host===myId,ok=room.players.filter(p=>p.on).length>=(room.quick?2:1),left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;
-$('start').disabled=!ok;$('lstat').textContent=deadline?'Race starts in '+left+'s':room.quick?'Waiting for more players…':host?(ok?'Pick a level, then press Start':'Waiting…'):'Waiting for the host to start…'}
+$('start').disabled=!ok;$('lstat').textContent=deadline?'Race starts in '+left+'s':room.tournament?('Waiting for '+Math.max(0,5-room.players.filter(p=>p.on).length)+' more player(s) · minimum 5'):room.quick?'Waiting for more players…':host?(ok?'Pick a level, then press Start':'Waiting…'):'Waiting for the host to start…'}
 setInterval(()=>{if(room&&!$('lobby').classList.contains('hide'))updStat();if(online&&state==='race'){let k=1;for(const r of remotes.values())if(r.init&&r.tz<P.z)k++;$('lvl').textContent='LEVEL '+level+' · '+k+'/'+(remotes.size+1)}},400);
 /* private rooms: "Next Level" is enabled until YOU press it, then shows how many players are still pending */
 function updNext(){if(!online||!room||room.quick||state!=='done'||$('nextlevel').classList.contains('hide'))return;
 const mp=room.players.find(p=>p.id===myId),waiting=room.players.filter(p=>p.on&&!p.next).length;
 if(mp&&mp.next){$('nextlevel').disabled=true;$('nextlevel').textContent=waiting>0?'Waiting for '+waiting+' player(s)…':'Starting…'}else{$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
-function showResults(rk){state='done';$('big').textContent='';$('et').textContent='Results';const d=$('ed');d.textContent='';
+function showResults(rk,tournament){state='done';$('big').textContent='';$('et').textContent='Results';const d=$('ed');d.textContent='';
 rk.forEach((r,i)=>{const row=document.createElement('div');row.className='pl';const dot=document.createElement('i');dot.style.background=hex(r.color);const s=document.createElement('span');
-s.textContent=r.time==null?r.name+(r.id===myId?' (you)':'')+' – did not finish':(i===0?'🏆 ':'#'+(i+1)+' ')+r.name+(r.id===myId?' (you)':'')+' · '+r.time.toFixed(2)+'s';row.append(dot,s);d.appendChild(row)});
+s.textContent=(i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ')+r.name+(r.id===myId?' (you)':'')+(r.time==null?' – did not finish':' · '+r.time.toFixed(2)+'s')+(tournament?' · +'+(r.reward||0)+' coins':'');row.append(dot,s);d.appendChild(row)});
 $('again').classList.add('hide');$('nextlevel').classList.add('hide');$('leavegame').classList.add('hide');
-if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').classList.remove('hide');if(level<LV.length){$('nextlevel').classList.remove('hide');$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
+if(tournament){$('tolobby').classList.remove('hide');$('leavegame').classList.add('hide');$('nextlevel').classList.add('hide')}else if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').classList.remove('hide');if(level<LV.length){$('nextlevel').classList.remove('hide');$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
 else $('tolobby').classList.remove('hide');
 $('end').classList.remove('hide');if(rk[0]&&rk[0].time!=null)SFX.win();
-const mine=rk.findIndex(r=>r.id===myId);if(mine>=0&&rk[mine].time!=null&&level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}}
+const mine=rk.findIndex(r=>r.id===myId);if(tournament&&mine>=0){const reward=Number(rk[mine].reward)||0;if(reward&&window.frAwardTournamentReward)window.frAwardTournamentReward(reward);$('ed').textContent+=' Your tournament reward: '+reward+' coins.'}if(mine>=0&&rk[mine].time!=null&&level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}}
 function leaveOnline(msg){clearTimeout(reqTimer);net({t:'leave'});online=false;room=null;deadline=0;myId=null;for(const r of remotes.values()){if(r.g.userData.mixer)characterMixers.delete(r.g.userData.mixer);characterRoots.delete(r.g);scene.remove(r.g)}remotes.clear();sx=0;runId++;state='menu';
 ['lobby','end'].forEach(i=>$(i).classList.add('hide'));showHud(false);$('lobby-screen').classList.remove('hide');$('menu').classList.remove('hide');$('big').textContent='';setErr(msg);cp=0;respawn(false);drawLv($('lv'),unlocked,level,pickSolo)}
 function onMsg(m){switch(m.t){
@@ -531,7 +532,7 @@ case 's':{const r=remotes.get(m.id);if(!r)break;r.tx=m.x;r.ty=m.y;r.tz=m.z;r.r=m
 case 'hx':{const p=plats.find(q=>q.hexId===m.tile);if(p){p.hexSent=true;p.goneAt=m.dropAt||Date.now()+1000}break}
 case 'start':clearTimeout(quickFallbackTimer);setLocalBots(false);for(const r of remotes.values()){r.init=false;r.g.visible=false}if(m.startAt)ot=m.startAt/1000;setLevel(m.level);startRace();break;
 case 'fin':{const who=m.id===myId?'You':(room&&room.players.find(p=>p.id===m.id)||{name:'Player'}).name;toast(who+' finished #'+m.pos+(m.cap?' · race ends in '+m.cap+'s':''));break}
-case 'results':showResults(m.ranking);break;
+case 'results':showResults(m.ranking,!!m.tournament);break;
 case 'err':clearTimeout(reqTimer);setErr(m.m);if(state!=='menu')toast(m.m);if(!room)online=false;break;
 case 'pong':break;
 default:console.warn('Unknown server message',m)}}
@@ -553,6 +554,7 @@ function setLocalBots(on){
  localBots=[];
 }
 function updateLocalBots(){/* Computer racers are disabled. */}
+document.addEventListener('fr:join-tournament',()=>{if(state!=='menu')return;requestLandscape();snd(1,.01);const p=prof();setErr('Finding 5–7 tournament players…');connect(()=>request({t:'tournament',...p}))});
 $('quick').onclick=()=>{
  requestLandscape();snd(1,.01);const p=prof();setErr('Finding online players…');
  connect(()=>{if(state!=='menu')return;setErr('Finding online players…');request({t:'quick',level,...p})});
