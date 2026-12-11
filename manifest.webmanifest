@@ -3,11 +3,22 @@
   "name": "FALL RUSH",
   "short_name": "FALL RUSH",
   "description": "Run, jump, dodge and win in FALL RUSH.",
-  "start_url": "./",
+  "start_url": "./?launch=landscape-v23",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "landscape-primary",
   "background_color": "#2b1b5a",
   "theme_color": "#2b1b5a",
-  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
 }
