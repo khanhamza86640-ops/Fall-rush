@@ -140,6 +140,24 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
  #menu .gender-pick .btn{padding:4px!important}
  #fr-nav{bottom:1vh!important;padding:5px!important;gap:4px!important}
 }
+
+/* Portrait-phone fallback: rotate the complete game viewport into landscape. */
+@media (orientation:portrait) and (max-width:900px){
+ html,body{overflow:hidden!important}
+ body{position:fixed!important;top:0!important;left:0!important;width:100dvh!important;height:100vw!important;transform:rotate(90deg) translateY(-100%)!important;transform-origin:top left!important}
+ #menu .home-card{width:98dvh!important;height:96dvw!important;max-height:96dvw!important;max-width:none!important;grid-template-columns:minmax(0,30%) minmax(0,40%) minmax(0,30%)!important;grid-template-rows:42px minmax(0,1fr)!important;gap:5px 8px!important;padding:7px 10px!important;overflow:hidden!important}
+ #menu .currency-row{grid-column:1/-1!important;grid-row:1!important}
+ #menu .home-brand{grid-column:1!important;grid-row:2!important;align-self:start!important;text-align:left!important}
+ #menu .profile-label,#menu #name,#menu #sw,#menu #lname,#menu #lv,#menu .gender-pick,#menu #skin-grid{grid-column:1!important}
+ #menu .home-play,#menu .home-section,#menu #quick,#menu #create,#menu .row,#menu #err,#menu small{grid-column:3!important;margin:4px 0!important;align-self:center!important}
+ #menu .home-play{grid-row:2!important;align-self:start!important;margin-top:4vh!important;width:100%!important}
+ #menu .home-section{margin-top:13vh!important}
+ #menu #skin-grid{max-height:17dvw!important;overflow:auto!important}
+ #menu .home-brand h1{font-size:clamp(25px,5dvh,48px)!important}
+ #menu .home-brand p,#menu small{font-size:9px!important}
+ #menu .home-play{font-size:clamp(12px,2dvh,17px)!important}
+ #fr-nav{width:28dvh!important;left:2dvh!important;bottom:2dvw!important}
+}
 </style></head><body>
 <div id="splash"><div class="splash-stars" aria-hidden="true">✦　★　✧　✦　★　✧　✦</div><div class="splash-card"><div class="poster-kicker">THE ULTIMATE PARTY RACE</div><div class="splash-logo">FALL<br>RUSH</div><div class="splash-sub">RUN • JUMP • DODGE • WIN</div><div class="poster-tags"><span>🏆 CROWN RUSH</span><span>🌈 6 CRAZY MAPS</span></div><div class="load-track"><div id="loadfill"></div></div><div id="loadpct">0%</div><div id="loadmsg">Warming up the racers...</div><div class="load-foot">PLEASE WAIT • YOUR ADVENTURE IS LOADING</div></div><div class="splash-confetti" aria-hidden="true">●　✦　◆　●　✧　◆　✦　●</div></div>
 <div id="hud" class="hide"><button id="quit">✕</button><div id="lvl">LEVEL 1</div><div id="time">0.00</div><div id="bar"><div id="fill"></div></div><div id="toast"></div></div>
@@ -199,7 +217,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x7ad7ff);scene.f
 const cam=new THREE.PerspectiveCamera(65,1,.1,400);
 scene.add(new THREE.HemisphereLight(0xffffff,0xb090ff,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(30,60,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-0.00025;scene.add(sun);
-function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function resize(){const portraitFallback=matchMedia('(orientation:portrait) and (max-width:900px)').matches;const rw=portraitFallback?innerHeight:innerWidth,rh=portraitFallback?innerWidth:innerHeight;R.setSize(rw,rh);cam.aspect=rw/rh;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 loadTo(58,'Building the race world...');
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 /* ---------- course builder (8 levels, each with its own layout) ---------- */
