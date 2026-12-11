@@ -265,6 +265,8 @@ function startRace(r) {
   }
 
   r.awaitingNext = false;
+  clearTimeout(r.hard);
+  r.hard = null;
   r.state = 'race';
   r.finished = 0;
   r.hexTiles.clear();
