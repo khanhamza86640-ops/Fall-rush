@@ -63,8 +63,8 @@ jobs:
           if not vp.exists():
               raise SystemExit("Capacitor variables.gradle not found")
           v = vp.read_text()
-          v, n1 = re.subn(r'targetSdkVersion\s*=\s*\\d+', 'targetSdkVersion = 36', v)
-          v, n2 = re.subn(r'compileSdkVersion\s*=\s*\\d+', 'compileSdkVersion = 36', v)
+          v, n1 = re.subn(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', v)
+          v, n2 = re.subn(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', v)
           if n1 == 0 or n2 == 0:
               raise SystemExit("Could not set Android SDK versions to 36")
           vp.write_text(v)
