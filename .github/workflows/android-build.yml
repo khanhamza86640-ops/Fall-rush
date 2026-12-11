@@ -1,4 +1,4 @@
-name: Build FALL RUSH Android APK
+name: Build FALL RUSH Android APK and Play Store AAB
 
 on:
   workflow_dispatch:
@@ -47,11 +47,23 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Force landscape orientation
+      - name: Configure Android 16 target and landscape
         run: |
           python3 - <<'PY'
+          import re
           import xml.etree.ElementTree as ET
           from pathlib import Path
+          vp = Path("android/variables.gradle")
+          if not vp.exists():
+              raise SystemExit("Capacitor variables.gradle not found")
+          v = vp.read_text()
+          v, n = re.subn(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', v)
+          if n == 0:
+              raise SystemExit("Could not set targetSdkVersion to 36")
+          v, n = re.subn(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', v)
+          if n == 0:
+              raise SystemExit("Could not set compileSdkVersion to 36")
+          vp.write_text(v)
           p = Path("android/app/src/main/AndroidManifest.xml")
           tree = ET.parse(p)
           root = tree.getroot()
@@ -62,6 +74,44 @@ jobs:
           activity.set(ns + "screenOrientation", "landscape")
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree.write(p, encoding="utf-8", xml_declaration=True)
+          PY
+
+      - name: Prepare release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Release signing is not configured. Repository owner must add the four Android signing secrets in GitHub Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          test -s android/app/upload-keystore.jks
+          echo "ANDROID_KEYSTORE_FILE=$GITHUB_WORKSPACE/android/app/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Configure Gradle release signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "signingConfigs {" not in s:
+              block = '''
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              '''
+              s = s.replace("    buildTypes {", block + "\n    buildTypes {", 1)
+          if "signingConfig signingConfigs.release" not in s:
+              s = s.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s)
           PY
 
       - name: Align Kotlin dependency versions
@@ -79,32 +129,18 @@ jobs:
           }
           GRADLE
 
-      - name: Build debug APK
+      - name: Build signed Play Store AAB
         working-directory: android
-        run: ./gradlew --init-script ../kotlin-resolution.init.gradle assembleDebug
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --init-script ../kotlin-resolution.init.gradle bundleRelease
 
-      - name: Upload installable APK
+      - name: Upload signed Play Store AAB
         uses: actions/upload-artifact@v4
         with:
-          name: fall-rush-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Package itch.io HTML5 game
-        run: |
-          mkdir -p itch-package
-          cp index.html upgrade.js icon.svg manifest.webmanifest sw.js portal.html itch-package/
-          cd itch-package
-          zip -9 -r ../FALL-RUSH-ITCH.zip .
-          cd ..
-          unzip -l FALL-RUSH-ITCH.zip
-          unzip -Z1 FALL-RUSH-ITCH.zip | grep -qx "index.html"
-
-      - name: Upload itch.io game ZIP
-        uses: actions/upload-artifact@v4
-        with:
-          name: FALL-RUSH-ITCH
-          path: FALL-RUSH-ITCH.zip
+          name: fall-rush-play-store-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
