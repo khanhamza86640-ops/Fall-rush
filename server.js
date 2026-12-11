@@ -324,7 +324,7 @@ function endRace(r) {
     color: p.color,
     time: p.time,
     place: i + 1,
-    reward: r.tournament ? (TOURNAMENT_PRIZES[i] || 0) : 0
+    reward: r.tournament && p.time != null ? (TOURNAMENT_PRIZES[i] || 0) : 0
   }));
 
   r.state = 'lobby';
@@ -462,7 +462,7 @@ function onMessage(p, m) {
       if (p.room) return send(p.ws, { t: 'err', m: 'You are already in a room' });
       let r = null;
       for (const x of rooms.values()) {
-        if (x.tournament && x.state === 'lobby' && !x.deadline && connected(x).length < TOURNAMENT_MAX) {
+        if (x.tournament && x.state === 'lobby' && connected(x).length < TOURNAMENT_MAX) {
           r = x;
           break;
         }
