@@ -102,11 +102,39 @@ function startMusic(mode){
   if(localStorage.getItem('fr_music_muted')==='1')return;
   if(musicMode===mode&&musicCtx)return;
   stopMusic();musicMode=mode;
-  try{musicCtx=new(window.AudioContext||window.webkitAudioContext)();const ctx=musicCtx;const master=ctx.createGain();master.gain.value=mode==='intro'?.065:.027;master.connect(ctx.destination);
-    const intro=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];
-    const lobby=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,220,261.63,329.63,261.63];
-    const seq=mode==='intro'?intro:lobby,tempo=mode==='intro'?190:520;
-    const play=()=>{if(!musicCtx||musicMode!==mode)return;const now=ctx.currentTime,base=seq[musicStep%seq.length];[base,base*1.25].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=hz;g.gain.setValueAtTime(i?.13:.34,now);g.gain.exponentialRampToValueAtTime(.001,now+(mode==='intro'?.22:.62));o.connect(g);g.connect(master);o.start(now);o.stop(now+(mode==='intro'?.23:.64))});musicStep++;musicTimer=setTimeout(play,tempo)};
+  try{
+    musicCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const ctx=musicCtx,master=ctx.createGain(),compressor=ctx.createDynamicsCompressor();
+    master.gain.value=mode==='intro'?.095:.052;
+    compressor.threshold.value=-22;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.008;compressor.release.value=.18;
+    master.connect(compressor);compressor.connect(ctx.destination);
+    const melody=[659.25,783.99,987.77,783.99,587.33,659.25,783.99,659.25,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
+    const bass=[130.81,130.81,174.61,174.61,196,196,146.83,146.83];
+    const chords=[[261.63,329.63,392],[349.23,440,523.25],[392,493.88,587.33],[293.66,369.99,440]];
+    const stepMs=mode==='intro'?170:210;
+    function tone(freq,when,duration,volume,type='triangle',endFreq){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type;o.frequency.setValueAtTime(freq,when);
+      if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,when+duration);
+      g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,when+duration);
+      o.connect(g);g.connect(master);o.start(when);o.stop(when+duration+.02);
+    }
+    function kick(when){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(125,when);o.frequency.exponentialRampToValueAtTime(48,when+.13);g.gain.setValueAtTime(.24,when);g.gain.exponentialRampToValueAtTime(.001,when+.15);o.connect(g);g.connect(master);o.start(when);o.stop(when+.16)}
+    function hat(when,vol=.035){const n=ctx.createBufferSource(),buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.045),ctx.sampleRate),d=buf.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1;n.buffer=buf;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=6500;const g=ctx.createGain();g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.001,when+.045);n.connect(f);f.connect(g);g.connect(master);n.start(when)}
+    function clap(when){for(let j=0;j<3;j++)hat(when+j*.012,.055)}
+    function play(){
+      if(!musicCtx||musicMode!==mode)return;
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      const t=ctx.currentTime+.025,step=musicStep%16,beat=step%4===0;
+      if(step===0||step===8)kick(t);
+      if(step===4||step===12)clap(t);
+      if(step%2===0)hat(t,step%4===2?.025:.04);
+      if(step%2===0){const note=melody[(musicStep/2|0)%melody.length];tone(note,t,.19,.075,'triangle');tone(note*2,t,.11,.018,'sine')}
+      if(beat){const bn=bass[(musicStep/4|0)%bass.length];tone(bn,t,.32,.11,'sawtooth',bn*.96)}
+      if(step===0||step===8){const chord=chords[(musicStep/8|0)%chords.length];chord.forEach((hz,k)=>tone(hz,t+.015,.48,.018,'sine'))}
+      musicStep++;musicTimer=setTimeout(play,stepMs);
+    }
     play();
   }catch(e){musicMode='off'}
 }
