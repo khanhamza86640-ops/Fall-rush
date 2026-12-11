@@ -8,6 +8,11 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
 const MAX = 4;
+const TOURNAMENT_MAX = 7;
+const TOURNAMENT_MIN = 5;
+const TOURNAMENT_WAIT = 90000;
+const TOURNAMENT_START_DELAY = 15000;
+const TOURNAMENT_PRIZES = [1000, 600, 350, 200, 100, 50, 25];
 const NLEV = 6;
 const COLORS = [0xff4f6d, 0xffc928, 0x3ddc97, 0x4cc9f0, 0xb072ff, 0xff8fab, 0xff9a3c];
 // 2s course preview + 3.6s client countdown = 5.6s until race clock starts.
@@ -91,7 +96,8 @@ function roomInfo(r) {
     t: 'room',
     code: r.code,
     quick: r.quick,
-    max: MAX,
+    tournament: !!r.tournament,
+    max: r.tournament ? TOURNAMENT_MAX : MAX,
     host: r.host,
     level: r.level,
     state: r.state,
@@ -132,12 +138,13 @@ function cleanLevel(l) {
   return l >= 1 && l <= NLEV ? l : 1;
 }
 
-function makeRoom(quick, level) {
+function makeRoom(quick, level, tournament) {
   const code = genCode();
   if (!code) return null;
   const r = {
     code,
     quick,
+    tournament: !!tournament,
     level,
     state: 'lobby',
     host: null,
@@ -182,6 +189,22 @@ function addPlayer(r, p, name, color, skinId) {
   r.players.push(p);
   if (!r.host) r.host = p.id;
   send(p.ws, { t: 'hello', id: p.id });
+}
+
+function armTournament(r, ms) {
+  if (!r.tournament || r.state !== 'lobby' || connected(r).length < TOURNAMENT_MIN) return;
+  const d = Date.now() + ms;
+  if (r.deadline && r.deadline <= d) return;
+  cancelTimer(r);
+  r.deadline = d;
+  const tok = setTimeout(() => {
+    if (r.timer !== tok || !rooms.has(r.code)) return;
+    r.timer = null;
+    r.deadline = 0;
+    if (connected(r).length >= TOURNAMENT_MIN) startRace(r);
+    else pushRoom(r);
+  }, ms);
+  r.timer = tok;
 }
 
 function armQuick(r, ms) {
@@ -232,7 +255,7 @@ function startRace(r) {
   if (r.state !== 'lobby' || !rooms.has(r.code)) return;
 
   const on = connected(r);
-  if (on.length < (r.quick ? 2 : 1)) return cancelTimer(r);
+  if (on.length < (r.tournament ? TOURNAMENT_MIN : r.quick ? 2 : 1)) return cancelTimer(r);
 
   cancelTimer(r);
   r.players = on;
@@ -294,15 +317,24 @@ function endRace(r) {
 
   const dnf = r.players.filter(p => p.time == null);
 
-  const ranking = fin.concat(dnf).map(p => ({
+  const ordered = fin.concat(dnf);
+  const ranking = ordered.map((p, i) => ({
     id: p.id,
     name: p.name,
     color: p.color,
-    time: p.time
+    time: p.time,
+    place: i + 1,
+    reward: r.tournament ? (TOURNAMENT_PRIZES[i] || 0) : 0
   }));
 
   r.state = 'lobby';
-  bcast(r, { t: 'results', ranking });
+  bcast(r, { t: 'results', ranking, tournament: !!r.tournament });
+  if (r.tournament) {
+    for (const p of connected(r)) p.room = null;
+    r.players = [];
+    destroyRoom(r);
+    return;
+  }
 
   r.players = connected(r);
 
@@ -370,7 +402,10 @@ function leaveRoom(p) {
     maybeStartNext(r);
     if (r.state !== 'race') pushRoom(r);
   } else {
-    if (connected(r).length < 2) {
+    if (r.tournament && r.state === 'lobby') {
+      if (connected(r).length < TOURNAMENT_MIN) cancelTimer(r);
+      else if (!r.timer) armTournament(r, TOURNAMENT_START_DELAY);
+    } else if (connected(r).length < 2) {
       cancelTimer(r);
     } else if (r.quick && !r.auto) {
       armQuick(r, QUICK_WAIT);
@@ -420,6 +455,34 @@ function onMessage(p, m) {
       }
 
       addPlayer(r, p, cleanName(m.name), cleanColor(m.color), cleanSkin(m.skinId));
+      return pushRoom(r);
+    }
+
+    case 'tournament': {
+      if (p.room) return send(p.ws, { t: 'err', m: 'You are already in a room' });
+      let r = null;
+      for (const x of rooms.values()) {
+        if (x.tournament && x.state === 'lobby' && !x.deadline && connected(x).length < TOURNAMENT_MAX) {
+          r = x;
+          break;
+        }
+      }
+      if (!r) r = makeRoom(false, 1, true);
+      if (!r) return send(p.ws, { t: 'err', m: 'Tournament server is busy. Try again.' });
+      addPlayer(r, p, cleanName(m.name), cleanColor(m.color), cleanSkin(m.skinId));
+      const count = connected(r).length;
+      if (count >= TOURNAMENT_MIN) armTournament(r, count >= TOURNAMENT_MAX ? 2000 : TOURNAMENT_START_DELAY);
+      else if (!r.hard) {
+        r.hard = setTimeout(() => {
+          if (r.state !== 'lobby' || connected(r).length >= TOURNAMENT_MIN) return;
+          for (const player of connected(r)) {
+            send(player.ws, { t: 'err', m: 'Not enough players joined. Please try again.' });
+            player.room = null;
+          }
+          r.players = [];
+          destroyRoom(r);
+        }, TOURNAMENT_WAIT);
+      }
       return pushRoom(r);
     }
 
