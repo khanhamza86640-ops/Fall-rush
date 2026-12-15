@@ -62,7 +62,12 @@ class Client {
   console.log('1. JavaScript syntax');
   new vm.Script(serverSource, { filename: 'server.js' });
   new vm.Script(upgrade, { filename: 'upgrade.js' });
-  const inlineScripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const inlineScripts = html.split('<script').slice(1).map(part => {
+    const open = part.indexOf('>');
+    const close = part.indexOf('</script>');
+    if (open < 0 || close < 0 || part.slice(0, open).includes('src=')) return '';
+    return part.slice(open + 1, close);
+  }).filter(code => code.trim());
     .map(match => match[1]).filter(code => code.trim());
   assert(inlineScripts.length >= 2, 'inline game scripts were not found');
   inlineScripts.forEach((code, index) => new vm.Script(code, { filename: 'index-inline-' + index + '.js' }));
@@ -70,7 +75,7 @@ class Client {
 
   console.log('2. Game content and progression');
   const levelBlock = html.slice(html.indexOf('const LV=['), html.indexOf('let level=1,unlocked=1'));
-  const levelCount = (levelBlock.match(/\\{n:/g) || []).length;
+  const levelCount = levelBlock.split('{n:').length - 1;
   ok(levelCount === 8, 'all 8 designed obstacle maps are present');
   ok(html.includes('function makeChar(color,skinId=mySkinId){') &&
      html.includes('new THREE.CylinderGeometry'), '3D runner character factory and detailed body meshes are present');
@@ -132,7 +137,7 @@ class Client {
       a.waitFor(m => m.t === 'room' && m.players && m.players.length === 2),
       b.waitFor(m => m.t === 'room' && m.players && m.players.length === 2)
     ]);
-    ok(/^\\d{6}$/.test(roomA.code) && joinedA.code === joinedB.code &&
+    ok(roomA.code.length === 6 && [...roomA.code].every(ch => ch >= '0' && ch <= '9') && joinedA.code === joinedB.code &&
        joinedA.level === 6, 'two players join the same 6-digit Quick Match room at level 6');
 
     const [startA, startB] = await Promise.all([
