@@ -159,7 +159,7 @@ small{display:block;margin-top:12px;opacity:.75;line-height:1.4}
  #fr-nav{width:28dvh!important;left:2dvh!important;bottom:2dvw!important}
 }
 </style></head><body>
-<div id="splash"><div class="splash-stars" aria-hidden="true">✦　★　✧　✦　★　✧　✦</div><div class="splash-card"><div class="poster-kicker">THE ULTIMATE PARTY RACE</div><div class="splash-logo">FALL<br>RUSH</div><div class="splash-sub">RUN • JUMP • DODGE • WIN</div><div class="poster-tags"><span>🏆 CROWN RUSH</span><span>🌈 6 CRAZY MAPS</span></div><div class="load-track"><div id="loadfill"></div></div><div id="loadpct">0%</div><div id="loadmsg">Warming up the racers...</div><div class="load-foot">PLEASE WAIT • YOUR ADVENTURE IS LOADING</div></div><div class="splash-confetti" aria-hidden="true">●　✦　◆　●　✧　◆　✦　●</div></div>
+<div id="splash"><div class="splash-stars" aria-hidden="true">✦　★　✧　✦　★　✧　✦</div><div class="splash-card"><div class="poster-kicker">THE ULTIMATE PARTY RACE</div><div class="splash-logo">FALL<br>RUSH</div><div class="splash-sub">RUN • JUMP • DODGE • WIN</div><div class="poster-tags"><span>🏆 CROWN RUSH</span><span>🌈 8 CRAZY MAPS + ENDLESS</span></div><div class="load-track"><div id="loadfill"></div></div><div id="loadpct">0%</div><div id="loadmsg">Warming up the racers...</div><div class="load-foot">PLEASE WAIT • YOUR ADVENTURE IS LOADING</div></div><div class="splash-confetti" aria-hidden="true">●　✦　◆　●　✧　◆　✦　●</div></div>
 <div id="hud" class="hide"><button id="quit">✕</button><div id="lvl">LEVEL 1</div><div id="time">0.00</div><div id="bar"><div id="fill"></div></div><div id="toast"></div></div>
 <div id="big"></div>
 <button id="mute">🔊</button>
@@ -256,17 +256,19 @@ const LV=[
 {n:'Arctic Ice Slide',sky:0x9deaff,goo:0x237bc9,s:[['flat',7,13],['snow',4,1.4],['cp'],['slide',5,1.8],['tramp',4],['snow',4,1.8],['flat',7]]},
 {n:'Cyber Neon Laser Arena',sky:0x100d35,goo:0x21145d,s:[['flat',6,14],['laser',4,1.8],['cp'],['sweep',4,1.7],['laser',5,2.2],['pushwall',3,2],['flat',7]]},
 {n:'Desi Temple Jungle Rush',sky:0xffb56b,goo:0x276b35,s:[['flat',6,14],['pendulum',4,1.6],['cp'],['fire',4,1.8],['bridge',14,2.5],['pendulum',4,2],['flat',7]]},
-{n:'Final Crown Mountain',sky:0xffd77b,goo:0x8b3d68,s:[['flat',7,14],['boost',4],['cp'],['bounce',4,1.7],['steps',6,2.5,5,3],['boost',3],['bounce',4,2.2],['rise',5,1.7],['flat',8]]}
+{n:'Final Crown Mountain',sky:0xffd77b,goo:0x8b3d68,s:[['flat',7,14],['boost',4],['cp'],['bounce',4,1.7],['steps',6,2.5,5,3],['boost',3],['bounce',4,2.2],['rise',5,1.7],['flat',8]]},
+{n:'Candy Spinner Carnival',sky:0xff8fc9,goo:0x7c3e9c,s:[['flat',6,14],['spin',4,1.8],['cp'],['swing',5,2],['tramp',5],['sweep',5,2.1],['flat',8]]},
+{n:'Volcano Thunder Run',sky:0xff783d,goo:0x4b1424,s:[['flat',6,14],['fire',5,2],['cp'],['hammer',5,2.1],['laser',5,2.3],['pushwall',4,2.2],['bounce',5,2.3],['flat',8]]}
 ]
 let level=1,unlocked=1;try{unlocked=Math.max(1,Math.min(LV.length,+localStorage.getItem('fr_unlocked')||1))}catch(e){}
 function saveUnlocked(){try{localStorage.setItem('fr_unlocked',unlocked)}catch(e){}}
 function build(n){
 if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 world=new THREE.Group();scene.add(world);plats.length=0;obs.length=0;ci=n;hexTileId=0;
-const L=LV[n-1];scene.background.set(L.sky);scene.fog.color.set(L.sky);$('lvl').textContent='LEVEL '+n+' · '+L.n.toUpperCase();
+const mapIndex=(n-1)%LV.length,L=LV[mapIndex];scene.background.set(L.sky);scene.fog.color.set(L.sky);$('lvl').textContent='LEVEL '+n+' · '+L.n.toUpperCase();
 CPS=[{x:0,z:0}];plat(0,0,0,16,1,20,0x3ddc97);Z=-10;
 for(const s of L.s)SEG[s[0]](...s.slice(1));
-plat(0,0,Z-7,14,1,14,0xffc928);FIN=Z-3.5;if(n===6){const crown=new THREE.Group(),gold=mat(0xffd52e);for(let k=0;k<5;k++){const q=new THREE.Mesh(new THREE.ConeGeometry(.42,1.35,5),gold);q.position.set((k-2)*.72,2.1,0);crown.add(q)}const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.22,10,32),gold);ring.rotation.x=Math.PI/2;ring.position.y=1.45;crown.add(ring);crown.position.set(0,2,FIN);world.add(crown)}
+plat(0,0,Z-7,14,1,14,0xffc928);FIN=Z-3.5;if(mapIndex===7){const crown=new THREE.Group(),gold=mat(0xffd52e);for(let k=0;k<5;k++){const q=new THREE.Mesh(new THREE.ConeGeometry(.42,1.35,5),gold);q.position.set((k-2)*.72,2.1,0);crown.add(q)}const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.22,10,32),gold);ring.rotation.x=Math.PI/2;ring.position.y=1.45;crown.add(ring);crown.position.set(0,2,FIN);world.add(crown)}
 {const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#ff3d8b';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='900 44px sans-serif';x.textAlign='center';x.fillText('FINISH',128,48);
 const b=new THREE.Mesh(new THREE.BoxGeometry(12,3,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));b.position.set(0,6.5,Z-3);world.add(b);
 [-6,6].forEach(px=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,7,10),mat(0xffffff));p.position.set(px,3.5,Z-3);world.add(p)})}
@@ -438,7 +440,7 @@ function rebuildPlayer(){const p=me.position.clone(),r=me.rotation.y;scene.remov
 /* ---------- state ---------- */
 const P=new THREE.Vector3(),V=new THREE.Vector3();
 let state='menu',t=0,raceT=0,yaw=0,pitch=.42,cp=0,standing=null,grounded=false,coyote=0,jbuf=0,stun=0,phase=0,wasAir=false,ot=0,runId=0;
-function setLevel(n){level=n;build(n);$('lvl').textContent='LEVEL '+n+' · '+LV[n-1].n;$('lname').textContent='Level '+n+' – '+LV[n-1].n;drawLv($('lv'),unlocked,n,pickSolo)}
+function setLevel(n){level=Math.max(1,Math.min(100000,Math.floor(n)));const map=LV[(level-1)%LV.length];build(level);$('lvl').textContent='LEVEL '+level+' · '+map.n;$('lname').textContent='Level '+level+' – '+map.n;drawLv($('lv'),unlocked,Math.min(level,LV.length),pickSolo)}
 function drawLv(el,max,sel,cb){el.textContent='';LV.forEach((L,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className='lb'+(i+1===sel?' on':'');b.disabled=i+1>max;b.onclick=()=>cb(i+1);el.appendChild(b)})}
 function pickSolo(n){if(online)return;setLevel(n);cp=0;respawn(false)}
 const inp={x:0,y:0},keys={};
@@ -454,7 +456,7 @@ if(online){net({t:'fin'});$('big').textContent='FINISH!';setTimeout(()=>{if(stat
 if(level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}
 $('big').textContent='FINISH!';toast('Level '+level+' complete · '+raceT.toFixed(2)+'s');
 const id=++runId;setTimeout(()=>{if(state!=='done'||online||id!==runId)return;$('big').textContent='';
-if(level<LV.length){setLevel(level+1);startRace()}else{$('et').textContent='ALL CLEAR!';$('ed').textContent='You conquered all 6 maps and claimed the crown!';$('again').textContent='Play again';$('again').classList.remove('hide');$('tolobby').classList.add('hide');$('end').classList.remove('hide')}},2000)}
+setLevel(level>=100000?1:level+1);startRace()},2000)}
 async function requestLandscape(){const el=document.documentElement;try{if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){console.warn('Fullscreen unavailable; installed app mode may be required for orientation lock:',e)}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){console.warn('Landscape lock unavailable in this browser context:',e)}return !!(screen.orientation&&screen.orientation.type&&screen.orientation.type.startsWith('landscape'))}
 /* Re-assert landscape after fullscreen, app resume, and every return to a menu. */
 let frOrientationBusy=false;async function keepLandscape(){if(frOrientationBusy)return;frOrientationBusy=true;try{await requestLandscape()}finally{frOrientationBusy=false}}
@@ -521,7 +523,7 @@ function drawLobby(){if(!room)return;$('lcode').textContent=room.tournament?'FAL
 const l=$('plist');l.textContent='';for(const p of room.players){const row=document.createElement('div');row.className='pl';const d=document.createElement('i');d.style.background=hex(p.color);const s=document.createElement('span');s.textContent=p.name+(p.id===myId?' (you)':'')+(p.id===room.host?' 👑':'');
 const st=document.createElement('em');st.textContent=p.on?'● connected':'○ disconnected';st.style.color=p.on?'#1a9e5c':'#e11d48';row.append(d,s,st);l.appendChild(row)}
 const host=room.host===myId;
-$('lname2').textContent='Level '+room.level+' – '+LV[room.level-1].n;
+$('lname2').textContent='Level '+room.level+' – '+LV[(room.level-1)%LV.length].n;
 $('lv2').classList.toggle('hide',!host);if(host)drawLv($('lv2'),LV.length,room.level,n=>net({t:'setlevel',level:n}));
 $('start').classList.toggle('hide',!host||room.tournament);$('copy').classList.toggle('hide',room.quick||room.tournament);updStat()}
 function updStat(){if(!room)return;const host=room.host===myId,ok=room.players.filter(p=>p.on).length>=(room.quick?2:1),left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;
@@ -535,7 +537,7 @@ function showResults(rk,tournament){state='done';$('big').textContent='';$('et')
 rk.forEach((r,i)=>{const row=document.createElement('div');row.className='pl';const dot=document.createElement('i');dot.style.background=hex(r.color);const s=document.createElement('span');
 s.textContent=(i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ')+r.name+(r.id===myId?' (you)':'')+(r.time==null?' – did not finish':' · '+r.time.toFixed(2)+'s')+(tournament?' · +'+(r.reward||0)+' coins':'');row.append(dot,s);d.appendChild(row)});
 $('again').classList.add('hide');$('nextlevel').classList.add('hide');$('leavegame').classList.add('hide');
-if(tournament){$('tolobby').classList.remove('hide');$('leavegame').classList.add('hide');$('nextlevel').classList.add('hide')}else if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').classList.remove('hide');if(level<LV.length){$('nextlevel').classList.remove('hide');$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
+if(tournament){$('tolobby').classList.remove('hide');$('leavegame').classList.add('hide');$('nextlevel').classList.add('hide')}else if(online&&room&&!room.quick){$('tolobby').classList.add('hide');$('leavegame').classList.remove('hide');if(level<100000){$('nextlevel').classList.remove('hide');$('nextlevel').disabled=false;$('nextlevel').textContent='Next Level'}}
 else $('tolobby').classList.remove('hide');
 $('end').classList.remove('hide');if(rk[0]&&rk[0].time!=null)SFX.win();
 const mine=rk.findIndex(r=>r.id===myId);if(tournament&&mine>=0){const reward=Number(rk[mine].reward)||0;if(reward&&window.frAwardTournamentReward)window.frAwardTournamentReward(reward);const prize=document.createElement('div');prize.className='pl';prize.textContent='🏆 Your tournament reward: '+reward+' coins';$('ed').append(prize)}if(mine>=0&&rk[mine].time!=null&&level<LV.length&&level+1>unlocked){unlocked=level+1;saveUnlocked()}}
