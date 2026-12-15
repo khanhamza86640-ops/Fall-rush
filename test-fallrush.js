@@ -12,7 +12,7 @@ const sleep=ms=>new Promise(r=>_st(r,ms));
 console.log('1. syntax');
 const clientJs=html.split('<script>')[1].split('</script>')[0];fs.writeFileSync('/tmp/_client.js',clientJs);
 for(const f of [path.join(dir,'server.js'),'/tmp/_client.js'])cp.execFileSync(process.execPath,['--check',f]);ok(true,'server.js and the index.html script pass node --check');
-ok(html.includes('function makeChar(color){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16)'),'makeChar present');
+ok(html.includes('function makeChar(color,skinId=mySkinId){')&&html.includes('const g=new THREE.Group(),skin=Number(skinId)||0;'),'current 3D runner character factory and skin support present');
 console.log('2. level generator (client copy vs server copy)');
 const blk=s=>s.split('//#GEN_START')[1].split('//#GEN_END')[0];ok(blk(html)===blk(srv),'generator source is byte-identical in client and server');
 const G=new Function(blk(srv)+';return{genLevel,levelLen,GEN_SEED,BASE}')(),G2=new Function(blk(html)+';return{genLevel,levelLen,GEN_SEED}')();
