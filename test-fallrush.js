@@ -68,7 +68,6 @@ class Client {
     if (open < 0 || close < 0 || part.slice(0, open).includes('src=')) return '';
     return part.slice(open + 1, close);
   }).filter(code => code.trim());
-    .map(match => match[1]).filter(code => code.trim());
   assert(inlineScripts.length >= 2, 'inline game scripts were not found');
   inlineScripts.forEach((code, index) => new vm.Script(code, { filename: 'index-inline-' + index + '.js' }));
   ok(true, 'server.js, upgrade.js and all inline game scripts parse');
