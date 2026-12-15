@@ -267,7 +267,7 @@ if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispos
 world=new THREE.Group();scene.add(world);plats.length=0;obs.length=0;ci=n;hexTileId=0;
 const mapIndex=(n-1)%LV.length,L=LV[mapIndex];scene.background.set(L.sky);scene.fog.color.set(L.sky);$('lvl').textContent='LEVEL '+n+' · '+L.n.toUpperCase();
 CPS=[{x:0,z:0}];plat(0,0,0,16,1,20,0x3ddc97);Z=-10;
-for(const s of L.s)SEG[s[0]](...s.slice(1));
+for(const s of L.s){const args=s.slice(1);if(['hop','rise','slide','sweep','spin','swing','hammer','pushwall','snow','laser','pendulum','fire','bounce'].includes(s[0])&&typeof args[1]==='number')args[1]*=1+Math.floor((n-1)/8)*.15;SEG[s[0]](...args)}
 plat(0,0,Z-7,14,1,14,0xffc928);FIN=Z-3.5;if(mapIndex===7){const crown=new THREE.Group(),gold=mat(0xffd52e);for(let k=0;k<5;k++){const q=new THREE.Mesh(new THREE.ConeGeometry(.42,1.35,5),gold);q.position.set((k-2)*.72,2.1,0);crown.add(q)}const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.22,10,32),gold);ring.rotation.x=Math.PI/2;ring.position.y=1.45;crown.add(ring);crown.position.set(0,2,FIN);world.add(crown)}
 {const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#ff3d8b';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='900 44px sans-serif';x.textAlign='center';x.fillText('FINISH',128,48);
 const b=new THREE.Mesh(new THREE.BoxGeometry(12,3,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));b.position.set(0,6.5,Z-3);world.add(b);
